@@ -25,10 +25,11 @@ public class Main {
 
         String host = System.getenv("K_SERVICE") != null ? "0.0.0.0" : "127.0.0.1";
         Path baseDir = Paths.get("").toAbsolutePath();
-        Path dataFile = baseDir.resolve("data").resolve("store.json");
+        Path dbFile = baseDir.resolve("database").resolve("shop.db");
+        Path schemaFile = baseDir.resolve("database").resolve("schema.sql");
         Path webRoot = baseDir.resolve("web");
 
-        DataStore store = new DataStore(dataFile);
+        DataStore store = new DataStore(dbFile, schemaFile);
         HttpServer server = HttpServer.create(new InetSocketAddress(host, port), 0);
         server.createContext("/api", new ApiHandler(store));
         server.createContext("/", new StaticFileHandler(webRoot));
@@ -36,9 +37,9 @@ public class Main {
         server.start();
 
         System.out.println("============================================================");
-        System.out.println("  نظام إدارة محل مواد البناء والأدوات الصحية والكهربائية (Java)");
+        System.out.println("  نظام إدارة محل مواد البناء والأدوات الصحية والكهربائية (Java + SQL)");
         System.out.println("  URL: http://localhost:" + port);
-        System.out.println("  Data file: " + dataFile);
+        System.out.println("  SQL Database: " + dbFile);
         System.out.println("============================================================");
     }
 }

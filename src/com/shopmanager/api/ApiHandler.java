@@ -50,6 +50,16 @@ public class ApiHandler implements HttpHandler {
                 }
                 return;
             }
+            if (path.equals("/api/database/backup") && "GET".equals(method)) {
+                byte[] dbBytes = store.createDatabaseBackupBytes();
+                exchange.getResponseHeaders().set("Content-Type", "application/x-sqlite3");
+                exchange.getResponseHeaders().set("Content-Disposition", "attachment; filename=\"shop-backup.db\"");
+                exchange.sendResponseHeaders(200, dbBytes.length);
+                try (OutputStream os = exchange.getResponseBody()) {
+                    os.write(dbBytes);
+                }
+                return;
+            }
             if (path.equals("/api/bootstrap") && "GET".equals(method)) {
                 Map<String, Object> boot = new LinkedHashMap<>();
                 boot.put("settings", store.getSettings().toMap());

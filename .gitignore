@@ -1,5 +1,8 @@
 out/
 data/
+database/*.db
+database/*.db-wal
+database/*.db-shm
 *.class
 .DS_Store
 Thumbs.db
