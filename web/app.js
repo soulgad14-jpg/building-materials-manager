@@ -28,32 +28,54 @@
     COMPANY: 'شركة'
   };
 
+  const ROLE_LABELS = {
+    ADMIN: 'مدير عام',
+    CASHIER: 'كاشير',
+    STOREKEEPER: 'أمين مخزن',
+    ACCOUNTANT: 'محاسب'
+  };
+
+  const MOVEMENT_LABELS = {
+    SALE_OUT: ['مبيعات (منصرف)', 'badge-danger'],
+    PURCHASE_IN: ['توريد (وارد)', 'badge-success'],
+    ADJUST: ['تعديل جرد', 'badge-warning'],
+    RETURN_IN: ['مرتجع فاتورة', 'badge-sanitary']
+  };
+
   const VIEW_META = {
     dashboard: ['لوحة التحكم', 'ملخص المبيعات والمخزون للأقسام الثلاثة'],
     pos: ['نقطة البيع (الكاشير)', 'إصدار الفواتير وخصم المخزون الفوري'],
-    inventory: ['المخزون والأصناف', 'إدارة مواد البناء والأدوات الصحية والكهربائية'],
-    invoices: ['سجل الفواتير', 'مراجعة الفواتير، التحصيل، والطباعة'],
+    inventory: ['المخزون وحركات المخزن', 'إدارة الأصناف وتتبع الوارد والمنصرف'],
+    invoices: ['الفواتير والتحصيلات', 'مراجعة الفواتير، سجل المدفوعات، والطباعة'],
     customers: ['العملاء والمقاولون', 'إدارة الحسابات والمبالغ الآجلة'],
     suppliers: ['الموردون والمشتريات', 'تسجيل فواتير التوريد وتغذية المخزون'],
-    reports: ['التقارير المالية', 'تحليل المبيعات والأرباح حسب القسم ووسيلة الدفع'],
-    settings: ['إعدادات المحل', 'تخصيص بيانات المؤسسة والضريبة وترويسة الفواتير']
+    reports: ['التقارير المالية والمبيعات', 'تحليل المبيعات اليومية، الأقسام، المستخدمين، والأرشيف'],
+    users: ['المستخدمون والصلاحيات', 'إدارة الحسابات، الأدوار، وسجل نشاط العمليات'],
+    settings: ['إعدادات المحل', 'تخصيص بيانات المؤسسة والضريبة والنسخ الاحتياطي']
   };
 
   const state = {
+    token: localStorage.getItem('shop_auth_token') || '',
+    currentUser: null,
     settings: { currency: 'ر.ع.', vatRate: 5 },
     dashboard: {},
     products: [],
+    stockMovements: [],
     customers: [],
     suppliers: [],
     invoices: [],
+    payments: [],
     purchases: [],
+    users: [],
+    activityLogs: [],
     posCategory: 'ALL',
     posPayment: 'CASH',
     cart: [],
-    poDraftItems: []
+    poDraftItems: [],
+    reportFrom: '',
+    reportTo: ''
   };
 
-  // --- Utilities ---
   const $ = (id) => document.getElementById(id);
 
   function esc(str) {
@@ -96,10 +118,11 @@
   }
 
   async function api(url, options = {}) {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json' },
-      ...options
-    });
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (state.token) {
+      headers['Authorization'] = `Bearer ${state.token}`;
+    }
+    const res = await fetch(url, { ...options, headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.error || 'حدث خطأ أثناء الاتصال بالخادم');
@@ -108,20 +131,38 @@
   }
 
   async function refreshAll() {
-    const data = await api('/api/bootstrap');
+    const qs = new URLSearchParams();
+    if (state.reportFrom) qs.set('from', state.reportFrom);
+    if (state.reportTo) qs.set('to', state.reportTo);
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+
+    const data = await api(`/api/bootstrap${suffix}`);
+    state.currentUser = data.currentUser || null;
     state.settings = data.settings;
     state.dashboard = data.dashboard;
-    state.products = data.products;
-    state.customers = data.customers;
-    state.suppliers = data.suppliers;
-    state.invoices = data.invoices;
-    state.purchases = data.purchases;
+    state.products = data.products || [];
+    state.stockMovements = data.stockMovements || [];
+    state.customers = data.customers || [];
+    state.suppliers = data.suppliers || [];
+    state.invoices = data.invoices || [];
+    state.payments = data.payments || [];
+    state.purchases = data.purchases || [];
+    state.users = data.users || [];
+    state.activityLogs = data.activityLogs || [];
     renderAll();
   }
 
   function renderAll() {
     $('sidebarShopName').textContent = state.settings.shopName || 'مؤسسة البنيان';
     $('cartVatRateLabel').textContent = state.settings.vatRate ?? 5;
+
+    if (state.currentUser) {
+      $('currentUserLabel').textContent = `${state.currentUser.fullName} (${ROLE_LABELS[state.currentUser.role] || state.currentUser.role})`;
+      $('logoutBtn').hidden = false;
+    } else {
+      $('currentUserLabel').textContent = 'تسجيل الدخول';
+      $('logoutBtn').hidden = true;
+    }
 
     const lowCount = state.dashboard.lowStockCount || 0;
     const badge = $('navLowStockBadge');
@@ -133,14 +174,16 @@
     renderPosCustomers();
     renderCart();
     renderInventory();
+    renderStockMovements();
     renderInvoices();
+    renderPayments();
     renderCustomers();
     renderSuppliersAndPurchases();
     renderReports();
+    renderUsersAndLogs();
     renderSettingsForm();
   }
 
-  // --- Navigation & Modals ---
   function switchView(viewName) {
     document.querySelectorAll('.nav-item').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === viewName);
@@ -154,13 +197,8 @@
     $('sidebar').classList.remove('open');
   }
 
-  function openModal(id) {
-    $(id).hidden = false;
-  }
-
-  function closeModal(id) {
-    $(id).hidden = true;
-  }
+  function openModal(id) { $(id).hidden = false; }
+  function closeModal(id) { $(id).hidden = true; }
 
   // --- Dashboard ---
   function renderDashboard() {
@@ -288,14 +326,8 @@
       existing.quantity = Math.round((existing.quantity + 1) * 1000) / 1000;
     } else {
       state.cart.push({
-        productId: p.id,
-        sku: p.sku,
-        productName: p.name,
-        category: p.category,
-        unit: p.unit,
-        unitPrice: p.sellPrice,
-        maxStock: p.quantity,
-        quantity: 1
+        productId: p.id, sku: p.sku, productName: p.name, category: p.category,
+        unit: p.unit, unitPrice: p.sellPrice, maxStock: p.quantity, quantity: 1
       });
     }
     renderCart();
@@ -358,18 +390,11 @@
       taxRate: vatRate,
       paidAmount,
       notes: $('posNotesInput').value.trim(),
-      items: state.cart.map((c) => ({
-        productId: c.productId,
-        quantity: c.quantity,
-        unitPrice: c.unitPrice
-      }))
+      items: state.cart.map((c) => ({ productId: c.productId, quantity: c.quantity, unitPrice: c.unitPrice }))
     };
 
     try {
-      const created = await api('/api/invoices', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
+      const created = await api('/api/invoices', { method: 'POST', body: JSON.stringify(payload) });
       state.cart = [];
       $('posDiscountInput').value = 0;
       $('posPaidAmountInput').value = 0;
@@ -382,7 +407,7 @@
     }
   }
 
-  // --- Inventory ---
+  // --- Inventory & Stock Movements ---
   function renderInventory() {
     const q = ($('invSearchInput').value || '').trim().toLowerCase();
     const cat = $('invCategoryFilter').value;
@@ -392,10 +417,7 @@
       if (cat !== 'ALL' && p.category !== cat) return false;
       if (stockFilter === 'LOW' && !(p.quantity > 0 && p.quantity <= p.minStock)) return false;
       if (stockFilter === 'OUT' && p.quantity > 0) return false;
-      if (q) {
-        const hay = `${p.name} ${p.sku} ${p.supplier} ${p.location}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${p.name} ${p.sku} ${p.supplier} ${p.location}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -436,6 +458,27 @@
       .join('');
   }
 
+  function renderStockMovements() {
+    $('stockMovementsBody').innerHTML = state.stockMovements.length === 0
+      ? '<tr><td colspan="8" class="empty-state">لا توجد حركات مخزن مسجلة بعد</td></tr>'
+      : state.stockMovements.map((m) => {
+        const [label, cls] = MOVEMENT_LABELS[m.movementType] || [m.movementType, 'badge-muted'];
+        const sign = m.quantityChange > 0 ? '+' : '';
+        return `
+          <tr>
+            <td class="num muted">${esc(m.createdAt)}</td>
+            <td><strong>${esc(m.productName)}</strong></td>
+            <td><span class="badge ${cls}">${esc(label)}</span></td>
+            <td class="num ${m.quantityChange < 0 ? 'danger-text' : ''}"><strong>${sign}${fmtQty(m.quantityChange)}</strong></td>
+            <td class="num">${fmtQty(m.quantityAfter)}</td>
+            <td class="num muted">${esc(m.referenceId || '—')}</td>
+            <td>${esc(m.userName || '—')}</td>
+            <td class="muted">${esc(m.notes || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+  }
+
   function openProductModal(product = null) {
     $('productModalTitle').textContent = product ? 'تعديل بيانات الصنف' : 'إضافة صنف جديد';
     $('prodId').value = product ? product.id : '';
@@ -453,17 +496,14 @@
     openModal('productModal');
   }
 
-  // --- Invoices ---
+  // --- Invoices & Payments ---
   function renderInvoices() {
     const q = ($('invoicesSearchInput').value || '').trim().toLowerCase();
     const st = $('invoicesStatusFilter').value;
 
     const list = state.invoices.filter((inv) => {
       if (st !== 'ALL' && inv.status !== st) return false;
-      if (q) {
-        const hay = `${inv.invoiceNumber} ${inv.customerName} ${inv.customerPhone}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+      if (q && !`${inv.invoiceNumber} ${inv.customerName} ${inv.customerPhone} ${inv.createdBy}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -474,7 +514,7 @@
           <td class="num"><strong>${esc(inv.invoiceNumber)}</strong></td>
           <td class="num muted">${esc(inv.createdAt)}</td>
           <td>${esc(inv.customerName)}</td>
-          <td>${(inv.items || []).length} صنف</td>
+          <td class="muted">${esc(inv.createdBy || '—')}</td>
           <td>${esc(PAYMENT_LABELS[inv.paymentMethod] || inv.paymentMethod)}</td>
           <td class="num"><strong>${fmtMoney(inv.total)}</strong></td>
           <td class="num">${fmtMoney(inv.paidAmount)}</td>
@@ -489,6 +529,22 @@
                 ? `<button class="btn btn-sm btn-ghost danger-text" data-void-invoice="${esc(inv.id)}">إلغاء</button>` : ''}
             </div>
           </td>
+        </tr>
+      `).join('');
+  }
+
+  function renderPayments() {
+    $('paymentsTableBody').innerHTML = state.payments.length === 0
+      ? '<tr><td colspan="7" class="empty-state">لا توجد تحصيلات مسجلة بعد</td></tr>'
+      : state.payments.map((p) => `
+        <tr>
+          <td class="num muted">${esc(p.createdAt)}</td>
+          <td class="num"><strong>${esc(p.invoiceNumber)}</strong></td>
+          <td>${esc(p.customerName)}</td>
+          <td class="num"><strong>${fmtMoney(p.amount)}</strong></td>
+          <td>${esc(PAYMENT_LABELS[p.paymentMethod] || p.paymentMethod)}</td>
+          <td>${esc(p.receivedBy || '—')}</td>
+          <td class="muted">${esc(p.notes || '—')}</td>
         </tr>
       `).join('');
   }
@@ -517,7 +573,7 @@
           <div><strong>فاتورة ضريبية مبسطة</strong></div>
           <div>رقم الفاتورة: <strong class="num">${esc(inv.invoiceNumber)}</strong></div>
           <div>التاريخ: <span class="num">${esc(inv.createdAt)}</span></div>
-          <div>الحالة: ${esc(STATUS_LABELS[inv.status] || inv.status)}</div>
+          <div>البائع: ${esc(inv.createdBy || 'المدير العام')}</div>
         </div>
       </div>
 
@@ -529,14 +585,7 @@
 
       <table class="inv-table">
         <thead>
-          <tr>
-            <th>#</th>
-            <th>الصنف</th>
-            <th>القسم</th>
-            <th>الكمية</th>
-            <th>سعر الوحدة</th>
-            <th>الإجمالي</th>
-          </tr>
+          <tr><th>#</th><th>الصنف</th><th>القسم</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
@@ -572,10 +621,7 @@
       ? '<tr><td colspan="7" class="empty-state">لا يوجد عملاء مطابقون</td></tr>'
       : list.map((c) => `
         <tr>
-          <td>
-            <strong>${esc(c.name)}</strong>
-            ${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}
-          </td>
+          <td><strong>${esc(c.name)}</strong>${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}</td>
           <td><span class="badge badge-muted">${esc(CUSTOMER_TYPE_LABELS[c.type] || c.type)}</span></td>
           <td class="num">${esc(c.phone || '—')}</td>
           <td>${esc(c.address || '—')}</td>
@@ -597,9 +643,7 @@
     $('purchasesTableBody').innerHTML = state.purchases.length === 0
       ? '<tr><td colspan="6" class="empty-state">لا توجد أوامر توريد مسجلة بعد</td></tr>'
       : state.purchases.map((po) => {
-        const summary = (po.items || [])
-          .map((it) => `${it.productName} (${fmtQty(it.quantity)} ${it.unit})`)
-          .join('، ');
+        const summary = (po.items || []).map((it) => `${it.productName} (${fmtQty(it.quantity)} ${it.unit})`).join('، ');
         return `
           <tr>
             <td class="num"><strong>${esc(po.poNumber)}</strong></td>
@@ -634,11 +678,9 @@
   function openPurchaseModal(preselectProductId = null) {
     state.poDraftItems = [];
     $('poSupplierSelect').innerHTML = '<option value="">مورد عام</option>' + state.suppliers
-      .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`)
-      .join('');
+      .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
     $('poProductSelect').innerHTML = state.products
-      .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.sku)})</option>`)
-      .join('');
+      .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.sku)})</option>`).join('');
     $('poNotesInput').value = '';
 
     if (preselectProductId) {
@@ -648,11 +690,8 @@
         $('poCostInput').value = p.costPrice;
         $('poQtyInput').value = Math.max(10, Math.ceil((p.minStock || 10) * 2));
         state.poDraftItems.push({
-          productId: p.id,
-          productName: p.name,
-          unit: p.unit,
-          quantity: Number($('poQtyInput').value),
-          unitPrice: p.costPrice
+          productId: p.id, productName: p.name, unit: p.unit,
+          quantity: Number($('poQtyInput').value), unitPrice: p.costPrice
         });
       }
     } else if (state.products.length > 0) {
@@ -683,7 +722,7 @@
       <div class="kpi-card">
         <span class="kpi-label">إجمالي المبيعات</span>
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
-        <span class="kpi-foot">جميع الفواتير النشطة</span>
+        <span class="kpi-foot">${d.activeInvoicesCount || 0} فاتورة نشطة</span>
       </div>
       <div class="kpi-card success">
         <span class="kpi-label">الربح التقديري</span>
@@ -732,6 +771,31 @@
       `;
     }).join('');
 
+    const daily = d.dailySales || [];
+    $('dailySalesBody').innerHTML = daily.length === 0
+      ? '<tr><td colspan="5" class="empty-state">لا توجد مبيعات في هذه الفترة</td></tr>'
+      : daily.map((r) => `
+        <tr>
+          <td class="num"><strong>${esc(r.date)}</strong></td>
+          <td class="num">${r.invoicesCount}</td>
+          <td class="num"><strong>${fmtMoney(r.totalSales)}</strong></td>
+          <td class="num">${fmtMoney(r.collected)}</td>
+          <td class="num ${r.credit > 0 ? 'danger-text' : 'muted'}">${fmtMoney(r.credit)}</td>
+        </tr>
+      `).join('');
+
+    const cashiers = d.cashierSales || [];
+    $('cashierSalesBody').innerHTML = cashiers.length === 0
+      ? '<tr><td colspan="4" class="empty-state">لا توجد بيانات</td></tr>'
+      : cashiers.map((c) => `
+        <tr>
+          <td><strong>${esc(c.cashier)}</strong></td>
+          <td class="num">${c.invoicesCount}</td>
+          <td class="num"><strong>${fmtMoney(c.totalSales)}</strong></td>
+          <td class="num">${fmtMoney(c.collected)}</td>
+        </tr>
+      `).join('');
+
     const top = d.topProducts || [];
     $('topProductsBody').innerHTML = top.length === 0
       ? '<tr><td colspan="4" class="empty-state">لا توجد بيانات مبيعات بعد</td></tr>'
@@ -743,9 +807,58 @@
           <td class="num"><strong>${fmtMoney(p.revenue)}</strong></td>
         </tr>
       `).join('');
+
+    const saved = d.savedReports || [];
+    $('savedReportsBody').innerHTML = saved.length === 0
+      ? '<tr><td colspan="8" class="empty-state">لم يتم حفظ تقارير في الأرشيف بعد — اضغط "حفظ التقرير بالأرشيف"</td></tr>'
+      : saved.map((r) => `
+        <tr>
+          <td><strong>${esc(r.title)}</strong></td>
+          <td class="num muted">${r.fromDate || 'البداية'} ← ${r.toDate || 'الآن'}</td>
+          <td class="num">${r.invoiceCount}</td>
+          <td class="num"><strong>${fmtMoney(r.totalRevenue)}</strong></td>
+          <td class="num">${fmtMoney(r.estimatedProfit)}</td>
+          <td>${esc(r.createdBy)}</td>
+          <td class="num muted">${esc(r.createdAt)}</td>
+          <td><button class="btn btn-sm btn-ghost danger-text" data-del-saved-rep="${esc(r.id)}">حذف</button></td>
+        </tr>
+      `).join('');
   }
 
-  // --- Settings ---
+  // --- Users & Activity Logs ---
+  function renderUsersAndLogs() {
+    $('usersTableBody').innerHTML = state.users.length === 0
+      ? '<tr><td colspan="7" class="empty-state">لا يوجد مستخدمون</td></tr>'
+      : state.users.map((u) => `
+        <tr>
+          <td><strong>${esc(u.fullName)}</strong></td>
+          <td class="num">${esc(u.username)}</td>
+          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-building' : u.role === 'STOREKEEPER' ? 'badge-sanitary' : 'badge-electrical'}">${esc(ROLE_LABELS[u.role] || u.role)}</span></td>
+          <td class="num">${esc(u.phone || '—')}</td>
+          <td>${u.active ? '<span class="badge badge-success">نشط</span>' : '<span class="badge badge-danger">معطّل</span>'}</td>
+          <td class="num muted">${esc(u.lastLogin || 'لم يسجل بعد')}</td>
+          <td>
+            <div class="row-actions">
+              <button class="btn btn-sm btn-ghost" data-edit-user="${esc(u.id)}">تعديل</button>
+              <button class="btn btn-sm btn-ghost danger-text" data-del-user="${esc(u.id)}">حذف</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+    $('activityLogsBody').innerHTML = state.activityLogs.length === 0
+      ? '<tr><td colspan="5" class="empty-state">لا توجد سجلات نشاط بعد</td></tr>'
+      : state.activityLogs.map((l) => `
+        <tr>
+          <td class="num muted">${esc(l.createdAt)}</td>
+          <td class="num"><strong>${esc(l.username)}</strong></td>
+          <td><span class="badge badge-muted">${esc(l.action)}</span></td>
+          <td class="muted">${esc(l.entityType)}</td>
+          <td>${esc(l.details)}</td>
+        </tr>
+      `).join('');
+  }
+
   function renderSettingsForm() {
     const s = state.settings;
     $('setShopName').value = s.shopName || '';
@@ -758,14 +871,12 @@
     $('setInvoiceFooter').value = s.invoiceFooter || '';
   }
 
-  // --- Event Binding ---
+  // --- Events ---
   function bindEvents() {
-    // Today date label
     $('todayDateLabel').textContent = new Date().toLocaleDateString('ar-OM', {
       weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
     });
 
-    // Theme toggle
     const savedTheme = localStorage.getItem('shop_theme');
     if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     $('themeToggleBtn').addEventListener('click', () => {
@@ -780,8 +891,38 @@
     });
 
     $('mobileMenuBtn').addEventListener('click', () => $('sidebar').classList.toggle('open'));
+    $('userSessionBtn').addEventListener('click', () => openModal('loginModal'));
 
-    // Sidebar nav
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: $('loginUsername').value.trim(),
+            password: $('loginPassword').value
+          })
+        });
+        state.token = res.token;
+        localStorage.setItem('shop_auth_token', res.token);
+        $('loginPassword').value = '';
+        closeModal('loginModal');
+        await refreshAll();
+        toast(`مرحباً ${res.user.fullName}`);
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      try { await api('/api/auth/logout', { method: 'POST' }); } catch (_) {}
+      state.token = '';
+      localStorage.removeItem('shop_auth_token');
+      closeModal('loginModal');
+      await refreshAll();
+      toast('تم تسجيل الخروج');
+    });
+
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
@@ -790,17 +931,42 @@
     $('dashGoInventoryBtn').addEventListener('click', () => switchView('inventory'));
     $('dashGoInvoicesBtn').addEventListener('click', () => switchView('invoices'));
 
-    // Modal close buttons
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
     document.querySelectorAll('.modal-backdrop').forEach((bg) => {
-      bg.addEventListener('click', (e) => {
-        if (e.target === bg) bg.hidden = true;
-      });
+      bg.addEventListener('click', (e) => { if (e.target === bg) bg.hidden = true; });
     });
 
-    // POS events
+    // Sub-tabs
+    $('invSubTabs').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-sub]');
+      if (!chip) return;
+      const sub = chip.dataset.sub;
+      $('invSubTabs').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      $('invProductsPanel').hidden = sub !== 'products';
+      $('invMovementsPanel').hidden = sub !== 'movements';
+    });
+
+    $('invoicesSubTabs').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-sub]');
+      if (!chip) return;
+      const sub = chip.dataset.sub;
+      $('invoicesSubTabs').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      $('invoicesListPanel').hidden = sub !== 'list';
+      $('paymentsListPanel').hidden = sub !== 'payments';
+    });
+
+    $('usersSubTabs').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-sub]');
+      if (!chip) return;
+      const sub = chip.dataset.sub;
+      $('usersSubTabs').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+      $('usersAccountsPanel').hidden = sub !== 'accounts';
+      $('usersLogsPanel').hidden = sub !== 'logs';
+    });
+
+    // POS
     $('posSearchInput').addEventListener('input', renderPosCatalog);
     $('posCategoryTabs').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-cat]');
@@ -827,9 +993,7 @@
         if (state.cart[idx].quantity + 1 <= state.cart[idx].maxStock) {
           state.cart[idx].quantity += 1;
           renderCart();
-        } else {
-          toast('تجاوزت الكمية المتوفرة في المخزون', 'error');
-        }
+        } else toast('تجاوزت الكمية المتوفرة في المخزون', 'error');
       } else if (del) {
         state.cart.splice(Number(del.dataset.cartDel), 1);
         renderCart();
@@ -844,10 +1008,7 @@
       renderCart();
     });
     $('posDiscountInput').addEventListener('input', updateCartTotals);
-    $('clearCartBtn').addEventListener('click', () => {
-      state.cart = [];
-      renderCart();
-    });
+    $('clearCartBtn').addEventListener('click', () => { state.cart = []; renderCart(); });
     $('posPaymentPills').addEventListener('click', (e) => {
       const pill = e.target.closest('[data-method]');
       if (!pill) return;
@@ -857,7 +1018,7 @@
     });
     $('checkoutBtn').addEventListener('click', checkoutPos);
 
-    // Inventory filters & actions
+    // Inventory
     $('invSearchInput').addEventListener('input', renderInventory);
     $('invCategoryFilter').addEventListener('change', renderInventory);
     $('invStockFilter').addEventListener('change', renderInventory);
@@ -867,17 +1028,11 @@
       e.preventDefault();
       const id = $('prodId').value;
       const payload = {
-        sku: $('prodSku').value.trim(),
-        category: $('prodCategory').value,
-        name: $('prodName').value.trim(),
-        unit: $('prodUnit').value.trim(),
-        location: $('prodLocation').value.trim(),
-        costPrice: parseFloat($('prodCost').value) || 0,
-        sellPrice: parseFloat($('prodSell').value) || 0,
-        quantity: parseFloat($('prodQty').value) || 0,
-        minStock: parseFloat($('prodMinStock').value) || 0,
-        supplier: $('prodSupplier').value.trim(),
-        notes: $('prodNotes').value.trim()
+        sku: $('prodSku').value.trim(), category: $('prodCategory').value, name: $('prodName').value.trim(),
+        unit: $('prodUnit').value.trim(), location: $('prodLocation').value.trim(),
+        costPrice: parseFloat($('prodCost').value) || 0, sellPrice: parseFloat($('prodSell').value) || 0,
+        quantity: parseFloat($('prodQty').value) || 0, minStock: parseFloat($('prodMinStock').value) || 0,
+        supplier: $('prodSupplier').value.trim(), notes: $('prodNotes').value.trim()
       };
       try {
         if (id) {
@@ -889,9 +1044,7 @@
         }
         closeModal('productModal');
         await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+      } catch (err) { toast(err.message, 'error'); }
     });
 
     $('adjustForm').addEventListener('submit', async (e) => {
@@ -899,32 +1052,87 @@
       try {
         await api('/api/products/adjust', {
           method: 'POST',
-          body: JSON.stringify({
-            id: $('adjProdId').value,
-            delta: parseFloat($('adjDelta').value) || 0
-          })
+          body: JSON.stringify({ id: $('adjProdId').value, delta: parseFloat($('adjDelta').value) || 0 })
         });
         closeModal('adjustModal');
-        toast('تم تعديل رصيد المخزون');
+        toast('تم تعديل رصيد المخزون وتسجيل الحركة');
         await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+      } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Global delegated table actions
+    // Reports filter & archive save
+    $('applyReportFilterBtn').addEventListener('click', async () => {
+      state.reportFrom = $('repFromDate').value;
+      state.reportTo = $('repToDate').value;
+      await refreshAll();
+      toast('تم تحديث التقرير حسب الفترة المحددة');
+    });
+    $('resetReportFilterBtn').addEventListener('click', async () => {
+      $('repFromDate').value = '';
+      $('repToDate').value = '';
+      state.reportFrom = '';
+      state.reportTo = '';
+      await refreshAll();
+    });
+    $('saveReportBtn').addEventListener('click', async () => {
+      const title = prompt('أدخل عنواناً للتقرير المحفوظ في الأرشيف:', `تقرير مبيعات ${new Date().toISOString().slice(0, 10)}`);
+      if (title === null) return;
+      try {
+        await api('/api/reports/save', {
+          method: 'POST',
+          body: JSON.stringify({ title, from: state.reportFrom, to: state.reportTo })
+        });
+        toast('تم حفظ التقرير في أرشيف قاعدة البيانات');
+        await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    // Users add/edit
+    $('addUserBtn').addEventListener('click', () => {
+      $('userModalTitle').textContent = 'إضافة مستخدم جديد';
+      $('userForm').reset();
+      $('usrId').value = '';
+      $('usrUsername').disabled = false;
+      $('usrPassword').required = true;
+      $('usrPasswordHint').textContent = '(مطلوبة)';
+      openModal('userModal');
+    });
+    $('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = $('usrId').value;
+      const payload = {
+        fullName: $('usrFullName').value.trim(),
+        username: $('usrUsername').value.trim(),
+        role: $('usrRole').value,
+        phone: $('usrPhone').value.trim(),
+        active: $('usrActive').value === 'true',
+        password: $('usrPassword').value
+      };
+      try {
+        if (id) {
+          await api(`/api/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          toast('تم تحديث بيانات المستخدم');
+        } else {
+          await api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
+          toast('تمت إضافة المستخدم بنجاح');
+        }
+        closeModal('userModal');
+        await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
+    });
+
+    // Global delegated actions
     document.body.addEventListener('click', async (e) => {
       const quickRestock = e.target.closest('[data-quick-restock]');
-      if (quickRestock) {
-        openPurchaseModal(quickRestock.dataset.quickRestock);
-        return;
-      }
+      if (quickRestock) { openPurchaseModal(quickRestock.dataset.quickRestock); return; }
+
       const viewInv = e.target.closest('[data-view-invoice]');
       if (viewInv) {
         const inv = state.invoices.find((x) => x.id === viewInv.dataset.viewInvoice);
         if (inv) openInvoicePreview(inv);
         return;
       }
+
       const payInv = e.target.closest('[data-pay-invoice]');
       if (payInv) {
         const inv = state.invoices.find((x) => x.id === payInv.dataset.payInvoice);
@@ -937,6 +1145,7 @@
         openModal('paymentModal');
         return;
       }
+
       const voidInv = e.target.closest('[data-void-invoice]');
       if (voidInv) {
         if (!confirm('هل تريد إلغاء هذه الفاتورة وإعادة الأصناف إلى المخزون؟')) return;
@@ -944,17 +1153,17 @@
           await api(`/api/invoices/${voidInv.dataset.voidInvoice}/void`, { method: 'POST' });
           toast('تم إلغاء الفاتورة وإرجاع الكميات للمخزون');
           await refreshAll();
-        } catch (err) {
-          toast(err.message, 'error');
-        }
+        } catch (err) { toast(err.message, 'error'); }
         return;
       }
+
       const editProd = e.target.closest('[data-edit-prod]');
       if (editProd) {
         const p = state.products.find((x) => x.id === editProd.dataset.editProd);
         if (p) openProductModal(p);
         return;
       }
+
       const adjProd = e.target.closest('[data-adjust-prod]');
       if (adjProd) {
         const p = state.products.find((x) => x.id === adjProd.dataset.adjustProd);
@@ -965,6 +1174,7 @@
         openModal('adjustModal');
         return;
       }
+
       const delProd = e.target.closest('[data-del-prod]');
       if (delProd) {
         if (!confirm('تأكيد حذف هذا الصنف من المخزون؟')) return;
@@ -972,11 +1182,10 @@
           await api(`/api/products/${delProd.dataset.delProd}`, { method: 'DELETE' });
           toast('تم حذف الصنف');
           await refreshAll();
-        } catch (err) {
-          toast(err.message, 'error');
-        }
+        } catch (err) { toast(err.message, 'error'); }
         return;
       }
+
       const payCust = e.target.closest('[data-pay-cust]');
       if (payCust) {
         const c = state.customers.find((x) => x.id === payCust.dataset.payCust);
@@ -989,106 +1198,109 @@
         openModal('paymentModal');
         return;
       }
+
       const editCust = e.target.closest('[data-edit-cust]');
       if (editCust) {
         const c = state.customers.find((x) => x.id === editCust.dataset.editCust);
         if (!c) return;
         $('customerModalTitle').textContent = 'تعديل بيانات العميل';
-        $('custId').value = c.id;
-        $('custName').value = c.name;
-        $('custType').value = c.type;
-        $('custPhone').value = c.phone;
-        $('custAddress').value = c.address;
-        $('custNotes').value = c.notes;
+        $('custId').value = c.id; $('custName').value = c.name; $('custType').value = c.type;
+        $('custPhone').value = c.phone; $('custAddress').value = c.address; $('custNotes').value = c.notes;
         openModal('customerModal');
         return;
       }
+
       const delCust = e.target.closest('[data-del-cust]');
       if (delCust) {
         if (!confirm('تأكيد حذف العميل؟')) return;
-        try {
-          await api(`/api/customers/${delCust.dataset.delCust}`, { method: 'DELETE' });
-          toast('تم حذف العميل');
-          await refreshAll();
-        } catch (err) {
-          toast(err.message, 'error');
-        }
+        try { await api(`/api/customers/${delCust.dataset.delCust}`, { method: 'DELETE' }); toast('تم حذف العميل'); await refreshAll(); }
+        catch (err) { toast(err.message, 'error'); }
         return;
       }
+
       const editSup = e.target.closest('[data-edit-sup]');
       if (editSup) {
         const s = state.suppliers.find((x) => x.id === editSup.dataset.editSup);
         if (!s) return;
         $('supplierModalTitle').textContent = 'تعديل بيانات المورد';
-        $('supId').value = s.id;
-        $('supName').value = s.name;
-        $('supSpecialty').value = s.specialty;
-        $('supPhone').value = s.phone;
-        $('supAddress').value = s.address;
-        $('supNotes').value = s.notes;
+        $('supId').value = s.id; $('supName').value = s.name; $('supSpecialty').value = s.specialty;
+        $('supPhone').value = s.phone; $('supAddress').value = s.address; $('supNotes').value = s.notes;
         openModal('supplierModal');
         return;
       }
+
       const delSup = e.target.closest('[data-del-sup]');
       if (delSup) {
         if (!confirm('تأكيد حذف المورد؟')) return;
-        try {
-          await api(`/api/suppliers/${delSup.dataset.delSup}`, { method: 'DELETE' });
-          toast('تم حذف المورد');
-          await refreshAll();
-        } catch (err) {
-          toast(err.message, 'error');
-        }
+        try { await api(`/api/suppliers/${delSup.dataset.delSup}`, { method: 'DELETE' }); toast('تم حذف المورد'); await refreshAll(); }
+        catch (err) { toast(err.message, 'error'); }
         return;
       }
-      const poDel = e.target.closest('[data-po-del]');
-      if (poDel) {
-        state.poDraftItems.splice(Number(poDel.dataset.poDel), 1);
-        renderPoDraftItems();
+
+      const editUsr = e.target.closest('[data-edit-user]');
+      if (editUsr) {
+        const u = state.users.find((x) => x.id === editUsr.dataset.editUser);
+        if (!u) return;
+        $('userModalTitle').textContent = 'تعديل بيانات المستخدم';
+        $('usrId').value = u.id;
+        $('usrFullName').value = u.fullName;
+        $('usrUsername').value = u.username;
+        $('usrUsername').disabled = true;
+        $('usrRole').value = u.role;
+        $('usrPhone').value = u.phone;
+        $('usrActive').value = String(u.active);
+        $('usrPassword').value = '';
+        $('usrPassword').required = false;
+        $('usrPasswordHint').textContent = '(اتركها فارغة لعدم التغيير)';
+        openModal('userModal');
+        return;
       }
+
+      const delUsr = e.target.closest('[data-del-user]');
+      if (delUsr) {
+        if (!confirm('تأكيد حذف حساب المستخدم؟')) return;
+        try { await api(`/api/users/${delUsr.dataset.delUser}`, { method: 'DELETE' }); toast('تم حذف المستخدم'); await refreshAll(); }
+        catch (err) { toast(err.message, 'error'); }
+        return;
+      }
+
+      const delRep = e.target.closest('[data-del-saved-rep]');
+      if (delRep) {
+        if (!confirm('حذف هذا التقرير من الأرشيف؟')) return;
+        try { await api(`/api/reports/saved/${delRep.dataset.delSavedRep}`, { method: 'DELETE' }); toast('تم حذف التقرير'); await refreshAll(); }
+        catch (err) { toast(err.message, 'error'); }
+        return;
+      }
+
+      const poDel = e.target.closest('[data-po-del]');
+      if (poDel) { state.poDraftItems.splice(Number(poDel.dataset.poDel), 1); renderPoDraftItems(); }
     });
 
-    // Invoices filters
     $('invoicesSearchInput').addEventListener('input', renderInvoices);
     $('invoicesStatusFilter').addEventListener('change', renderInvoices);
     $('doPrintInvoiceBtn').addEventListener('click', () => window.print());
     $('printReportBtn').addEventListener('click', () => window.print());
 
-    // Customers filters & modal
     $('customersSearchInput').addEventListener('input', renderCustomers);
     $('customersTypeFilter').addEventListener('change', renderCustomers);
     $('addCustomerBtn').addEventListener('click', () => {
       $('customerModalTitle').textContent = 'إضافة عميل / مقاول';
-      $('customerForm').reset();
-      $('custId').value = '';
-      openModal('customerModal');
+      $('customerForm').reset(); $('custId').value = ''; openModal('customerModal');
     });
     $('customerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = $('custId').value;
       const payload = {
-        name: $('custName').value.trim(),
-        type: $('custType').value,
-        phone: $('custPhone').value.trim(),
-        address: $('custAddress').value.trim(),
-        notes: $('custNotes').value.trim()
+        name: $('custName').value.trim(), type: $('custType').value,
+        phone: $('custPhone').value.trim(), address: $('custAddress').value.trim(), notes: $('custNotes').value.trim()
       };
       try {
-        if (id) {
-          await api(`/api/customers/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          toast('تم تحديث بيانات العميل');
-        } else {
-          await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) });
-          toast('تمت إضافة العميل بنجاح');
-        }
-        closeModal('customerModal');
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+        if (id) { await api(`/api/customers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast('تم تحديث بيانات العميل'); }
+        else { await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) }); toast('تمت إضافة العميل بنجاح'); }
+        closeModal('customerModal'); await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Debt payment modal
     $('paymentForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const type = $('payTargetType').value;
@@ -1097,15 +1309,10 @@
       const url = type === 'invoice' ? '/api/invoices/pay' : '/api/customers/pay';
       try {
         await api(url, { method: 'POST', body: JSON.stringify({ id, amount }) });
-        closeModal('paymentModal');
-        toast('تم تسجيل الدفعة بنجاح');
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+        closeModal('paymentModal'); toast('تم تسجيل الدفعة بنجاح'); await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Suppliers sub-tabs & modals
     $('supSubTabs').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-sub]');
       if (!chip) return;
@@ -1116,36 +1323,22 @@
     });
     $('addSupplierBtn').addEventListener('click', () => {
       $('supplierModalTitle').textContent = 'إضافة مورد جديد';
-      $('supplierForm').reset();
-      $('supId').value = '';
-      openModal('supplierModal');
+      $('supplierForm').reset(); $('supId').value = ''; openModal('supplierModal');
     });
     $('supplierForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = $('supId').value;
       const payload = {
-        name: $('supName').value.trim(),
-        specialty: $('supSpecialty').value,
-        phone: $('supPhone').value.trim(),
-        address: $('supAddress').value.trim(),
-        notes: $('supNotes').value.trim()
+        name: $('supName').value.trim(), specialty: $('supSpecialty').value,
+        phone: $('supPhone').value.trim(), address: $('supAddress').value.trim(), notes: $('supNotes').value.trim()
       };
       try {
-        if (id) {
-          await api(`/api/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          toast('تم تحديث بيانات المورد');
-        } else {
-          await api('/api/suppliers', { method: 'POST', body: JSON.stringify(payload) });
-          toast('تمت إضافة المورد');
-        }
-        closeModal('supplierModal');
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+        if (id) { await api(`/api/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast('تم تحديث بيانات المورد'); }
+        else { await api('/api/suppliers', { method: 'POST', body: JSON.stringify(payload) }); toast('تمت إضافة المورد'); }
+        closeModal('supplierModal'); await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Purchase / Restock modal
     $('newPurchaseBtn').addEventListener('click', () => openPurchaseModal(null));
     $('poProductSelect').addEventListener('change', () => {
       const p = state.products.find((x) => x.id === $('poProductSelect').value);
@@ -1157,64 +1350,38 @@
       const qty = parseFloat($('poQtyInput').value) || 0;
       const cost = parseFloat($('poCostInput').value) || p.costPrice;
       if (qty <= 0) return;
-      state.poDraftItems.push({
-        productId: p.id,
-        productName: p.name,
-        unit: p.unit,
-        quantity: qty,
-        unitPrice: cost
-      });
+      state.poDraftItems.push({ productId: p.id, productName: p.name, unit: p.unit, quantity: qty, unitPrice: cost });
       renderPoDraftItems();
     });
     $('purchaseForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (state.poDraftItems.length === 0) {
-        toast('أضف صنفاً واحداً على الأقل لأمر التوريد', 'error');
-        return;
-      }
+      if (state.poDraftItems.length === 0) { toast('أضف صنفاً واحداً على الأقل لأمر التوريد', 'error'); return; }
       try {
         const po = await api('/api/purchases', {
           method: 'POST',
-          body: JSON.stringify({
-            supplierId: $('poSupplierSelect').value,
-            notes: $('poNotesInput').value.trim(),
-            items: state.poDraftItems
-          })
+          body: JSON.stringify({ supplierId: $('poSupplierSelect').value, notes: $('poNotesInput').value.trim(), items: state.poDraftItems })
         });
-        closeModal('purchaseModal');
-        toast(`تم استلام أمر الشراء ${po.poNumber} وتحديث المخزون`);
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+        closeModal('purchaseModal'); toast(`تم استلام أمر الشراء ${po.poNumber} وتحديث المخزون`); await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Settings form
     $('settingsForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       try {
         await api('/api/settings', {
           method: 'PUT',
           body: JSON.stringify({
-            shopName: $('setShopName').value.trim(),
-            commercialReg: $('setCommercialReg').value.trim(),
-            taxNumber: $('setTaxNumber').value.trim(),
-            phone: $('setPhone').value.trim(),
-            address: $('setAddress').value.trim(),
-            currency: $('setCurrency').value.trim() || 'ر.ع.',
-            vatRate: parseFloat($('setVatRate').value) || 0,
-            invoiceFooter: $('setInvoiceFooter').value.trim()
+            shopName: $('setShopName').value.trim(), commercialReg: $('setCommercialReg').value.trim(),
+            taxNumber: $('setTaxNumber').value.trim(), phone: $('setPhone').value.trim(),
+            address: $('setAddress').value.trim(), currency: $('setCurrency').value.trim() || 'ر.ع.',
+            vatRate: parseFloat($('setVatRate').value) || 0, invoiceFooter: $('setInvoiceFooter').value.trim()
           })
         });
-        toast('تم حفظ إعدادات المحل');
-        await refreshAll();
-      } catch (err) {
-        toast(err.message, 'error');
-      }
+        toast('تم حفظ إعدادات المحل'); await refreshAll();
+      } catch (err) { toast(err.message, 'error'); }
     });
   }
 
-  // Boot
   bindEvents();
   refreshAll().catch((err) => {
     console.error(err);

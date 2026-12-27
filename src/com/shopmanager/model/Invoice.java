@@ -10,6 +10,7 @@ public class Invoice {
     public String customerId;
     public String customerName;
     public String customerPhone;
+    public String createdBy = "المدير العام";
     public List<InvoiceItem> items = new ArrayList<>();
     public double subtotal;
     public double discount;
@@ -32,6 +33,7 @@ public class Invoice {
         m.put("customerId", customerId == null ? "" : customerId);
         m.put("customerName", customerName == null ? "عميل نقدي" : customerName);
         m.put("customerPhone", customerPhone == null ? "" : customerPhone);
+        m.put("createdBy", createdBy == null ? "المدير العام" : createdBy);
         List<Map<String, Object>> itemMaps = new ArrayList<>();
         for (InvoiceItem it : items) {
             itemMaps.add(it.toMap());
@@ -58,6 +60,7 @@ public class Invoice {
         inv.customerId = JsonUtil.asString(m, "customerId", "");
         inv.customerName = JsonUtil.asString(m, "customerName", "عميل نقدي");
         inv.customerPhone = JsonUtil.asString(m, "customerPhone", "");
+        inv.createdBy = JsonUtil.asString(m, "createdBy", "المدير العام");
         for (Object obj : JsonUtil.asList(m, "items")) {
             inv.items.add(InvoiceItem.fromMap(JsonUtil.asMap(obj)));
         }
