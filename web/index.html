@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>البنيان — نظام إدارة محل مواد البناء والأدوات الصحية والكهربائية</title>
+  <meta name="description" content="نظام متكامل لإدارة المبيعات والمخزون والفواتير والعملاء والموردين لمحلات بيع مواد البناء والأدوات الصحية والكهربائية.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V7l7-4 7 4v14"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 10h.01M15 10h.01"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" id="sidebarShopName">مؤسسة البنيان</span>
+          <span class="brand-sub">مواد البناء · الصحية · الكهرباء</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="القائمة الرئيسية">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>لوحة التحكم</span>
+        </button>
+        <button class="nav-item" data-view="pos" id="nav-pos">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>نقطة البيع (الكاشير)</span>
+        </button>
+        <button class="nav-item" data-view="inventory" id="nav-inventory">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>المخزون والأصناف</span>
+          <span class="nav-badge" id="navLowStockBadge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="invoices" id="nav-invoices">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>الفواتير والمبيعات</span>
+        </button>
+        <button class="nav-item" data-view="customers" id="nav-customers">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>العملاء والمقاولون</span>
+        </button>
+        <button class="nav-item" data-view="suppliers" id="nav-suppliers">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          <span>الموردون والمشتريات</span>
+        </button>
+        <button class="nav-item" data-view="reports" id="nav-reports">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>التقارير المالية</span>
+        </button>
+        <button class="nav-item" data-view="settings" id="nav-settings">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>إعدادات المحل</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-full" id="quickNewSaleBtn">
+          <span>+ فاتورة بيع جديدة</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">لوحة التحكم</h1>
+            <p class="page-subtitle" id="pageSubtitle">ملخص المبيعات والمخزون للأقسام الثلاثة</p>
+          </div>
+        </div>
+        <div class="topbar-left">
+          <span class="date-pill" id="todayDateLabel"></span>
+          <button class="icon-btn" id="themeToggleBtn" title="تبديل المظهر النهاري / الليلي" aria-label="تبديل المظهر">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-two">
+            <article class="card">
+              <div class="card-header">
+                <h2>توزيع المبيعات حسب القسم</h2>
+                <span class="muted">مواد البناء · الصحية · الكهربائية</span>
+              </div>
+              <div id="categoryBars" class="bars-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>تنبيهات نقص المخزون</h2>
+                <button class="btn btn-sm btn-ghost" id="dashGoInventoryBtn">إدارة المخزون</button>
+              </div>
+              <div id="lowStockList" class="alert-list"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>أحدث الفواتير</h2>
+              <button class="btn btn-sm btn-ghost" id="dashGoInvoicesBtn">عرض كل الفواتير</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>التاريخ</th>
+                    <th>العميل</th>
+                    <th>طريقة الدفع</th>
+                    <th>الإجمالي</th>
+                    <th>الحالة</th>
+                    <th>إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="recentInvoicesBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: POS (CASHIER) -->
+        <section class="view" id="view-pos">
+          <div class="pos-layout">
+            <!-- Catalog Column -->
+            <div class="pos-catalog">
+              <div class="pos-toolbar">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="search" id="posSearchInput" placeholder="ابحث بالاسم أو الكود (مثل: أسمنت، خلاط، ELC-001)...">
+                </div>
+                <div class="chip-group" id="posCategoryTabs">
+                  <button class="chip active" data-cat="ALL">الكل</button>
+                  <button class="chip" data-cat="BUILDING">مواد البناء</button>
+                  <button class="chip" data-cat="SANITARY">الأدوات الصحية</button>
+                  <button class="chip" data-cat="ELECTRICAL">الأدوات الكهربائية</button>
+                </div>
+              </div>
+              <div class="pos-products-grid" id="posProductsGrid"></div>
+            </div>
+
+            <!-- Cart & Checkout Column -->
+            <aside class="pos-cart card">
+              <div class="card-header">
+                <h2>سلة الفاتورة</h2>
+                <button class="btn btn-sm btn-ghost danger-text" id="clearCartBtn">تفريغ</button>
+              </div>
+
+              <div class="cart-customer-row">
+                <label for="posCustomerSelect">العميل / المقاول</label>
+                <select id="posCustomerSelect"></select>
+              </div>
+
+              <div class="cart-items" id="posCartItems">
+                <div class="empty-state">اختر الأصناف من القائمة لإضافتها إلى الفاتورة</div>
+              </div>
+
+              <div class="cart-summary">
+                <div class="summary-row">
+                  <span>المجموع الفرعي</span>
+                  <strong class="num" id="cartSubtotal">0.000</strong>
+                </div>
+                <div class="summary-row input-inline-row">
+                  <label for="posDiscountInput">الخصم</label>
+                  <input type="number" id="posDiscountInput" min="0" step="0.1" value="0">
+                </div>
+                <div class="summary-row">
+                  <span>ضريبة القيمة المضافة (<span id="cartVatRateLabel">5</span>%)</span>
+                  <strong class="num" id="cartTaxAmount">0.000</strong>
+                </div>
+                <div class="summary-row total-row">
+                  <span>الإجمالي المستحق</span>
+                  <strong class="num" id="cartGrandTotal">0.000</strong>
+                </div>
+
+                <div class="payment-methods">
+                  <label>طريقة الدفع</label>
+                  <div class="pay-pills" id="posPaymentPills">
+                    <button type="button" class="pay-pill active" data-method="CASH">نقدي</button>
+                    <button type="button" class="pay-pill" data-method="CARD">بطاقة</button>
+                    <button type="button" class="pay-pill" data-method="TRANSFER">تحويل</button>
+                    <button type="button" class="pay-pill" data-method="CREDIT">آجل / جزئي</button>
+                  </div>
+                </div>
+
+                <div class="credit-paid-row" id="posPaidRow" hidden>
+                  <label for="posPaidAmountInput">المبلغ المدفوع الآن</label>
+                  <input type="number" id="posPaidAmountInput" min="0" step="0.1" value="0">
+                </div>
+
+                <div class="cart-notes-row">
+                  <input type="text" id="posNotesInput" placeholder="ملاحظات الفاتورة أو موقع التسليم (اختياري)...">
+                </div>
+
+                <button class="btn btn-primary btn-lg btn-full" id="checkoutBtn">
+                  إصدار الفاتورة والطباعة
+                </button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW: INVENTORY -->
+        <section class="view" id="view-inventory">
+          <div class="section-bar">
+            <div class="filters-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="invSearchInput" placeholder="ابحث في المخزون بالاسم، الكود، أو المورد...">
+              </div>
+              <select id="invCategoryFilter">
+                <option value="ALL">جميع الأقسام</option>
+                <option value="BUILDING">مواد البناء</option>
+                <option value="SANITARY">الأدوات الصحية</option>
+                <option value="ELECTRICAL">الأدوات الكهربائية</option>
+              </select>
+              <select id="invStockFilter">
+                <option value="ALL">كل الحالات</option>
+                <option value="LOW">مخزون منخفض</option>
+                <option value="OUT">نفد من المخزون</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="addProductBtn">+ إضافة صنف جديد</button>
+          </div>
+
+          <article class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>الكود</th>
+                    <th>اسم الصنف والموقع</th>
+                    <th>القسم</th>
+                    <th>الوحدة</th>
+                    <th>التكلفة</th>
+                    <th>سعر البيع</th>
+                    <th>الكمية المتوفرة</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="inventoryTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: INVOICES -->
+        <section class="view" id="view-invoices">
+          <div class="section-bar">
+            <div class="filters-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="invoicesSearchInput" placeholder="ابحث برقم الفاتورة أو اسم العميل...">
+              </div>
+              <select id="invoicesStatusFilter">
+                <option value="ALL">كل الحالات</option>
+                <option value="PAID">مدفوعة</option>
+                <option value="PARTIAL">مدفوعة جزئياً</option>
+                <option value="CREDIT">آجل</option>
+                <option value="VOIDED">ملغاة / مرتجع</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="invoicesNewSaleBtn">+ فاتورة جديدة</button>
+          </div>
+
+          <article class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>التاريخ</th>
+                    <th>العميل</th>
+                    <th>الأصناف</th>
+                    <th>طريقة الدفع</th>
+                    <th>الإجمالي</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: CUSTOMERS -->
+        <section class="view" id="view-customers">
+          <div class="section-bar">
+            <div class="filters-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="customersSearchInput" placeholder="ابحث باسم العميل أو رقم الهاتف...">
+              </div>
+              <select id="customersTypeFilter">
+                <option value="ALL">الكل</option>
+                <option value="CONTRACTOR">المقاولون</option>
+                <option value="COMPANY">الشركات</option>
+                <option value="INDIVIDUAL">الأفراد</option>
+                <option value="DEBT">عليهم رصيد آجل فقط</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="addCustomerBtn">+ إضافة عميل / مقاول</button>
+          </div>
+
+          <article class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>الاسم</th>
+                    <th>التصنيف</th>
+                    <th>الهاتف</th>
+                    <th>العنوان</th>
+                    <th>إجمالي المشتريات</th>
+                    <th>الرصيد الآجل (المتبقي)</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: SUPPLIERS & PURCHASES -->
+        <section class="view" id="view-suppliers">
+          <div class="section-bar">
+            <div class="chip-group" id="supSubTabs">
+              <button class="chip active" data-sub="purchases">أوامر الشراء والتوريد</button>
+              <button class="chip" data-sub="suppliers">دليل الموردين</button>
+            </div>
+            <div class="action-group">
+              <button class="btn btn-outline" id="addSupplierBtn">+ مورد جديد</button>
+              <button class="btn btn-primary" id="newPurchaseBtn">+ توريد بضاعة للمخزون</button>
+            </div>
+          </div>
+
+          <article class="card" id="purchasesPanel">
+            <div class="card-header">
+              <h2>سجل توريد المشتريات</h2>
+              <span class="muted">يتم تحديث كميات المخزون تلقائياً عند تسجيل أمر الشراء</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>رقم الأمر</th>
+                    <th>التاريخ</th>
+                    <th>المورد</th>
+                    <th>تفاصيل الأصناف</th>
+                    <th>الإجمالي</th>
+                    <th>ملاحظات</th>
+                  </tr>
+                </thead>
+                <tbody id="purchasesTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card" id="suppliersPanel" hidden>
+            <div class="card-header">
+              <h2>قائمة الموردين</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>اسم المورد</th>
+                    <th>التخصص</th>
+                    <th>الهاتف</th>
+                    <th>العنوان</th>
+                    <th>ملاحظات</th>
+                    <th>إجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="suppliersTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: REPORTS -->
+        <section class="view" id="view-reports">
+          <div class="section-bar">
+            <div>
+              <h2>التحليل المالي وأداء الأقسام</h2>
+            </div>
+            <div class="action-group">
+              <a class="btn btn-outline" href="/api/reports/export.csv" download="invoices-report.csv">تصدير الفواتير (Excel CSV)</a>
+              <button class="btn btn-primary" id="printReportBtn">طباعة التقرير</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="reportKpis"></div>
+
+          <div class="grid-two">
+            <article class="card">
+              <div class="card-header">
+                <h2>أداء الأقسام الثلاثة</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>القسم</th>
+                      <th>عدد الأصناف</th>
+                      <th>المبيعات</th>
+                      <th>الربح التقديري</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportDeptTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <h2>توزيع وسائل الدفع</h2>
+              </div>
+              <div id="paymentBars" class="bars-list"></div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>الأصناف الأعلى مبيعاً</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>الصنف</th>
+                    <th>القسم</th>
+                    <th>الكمية المباعة</th>
+                    <th>إجمالي المبيعات</th>
+                  </tr>
+                </thead>
+                <tbody id="topProductsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section class="view" id="view-settings">
+          <article class="card settings-card">
+            <div class="card-header">
+              <h2>بيانات المحل والفواتير</h2>
+              <span class="muted">تظهر هذه البيانات تلقائياً في ترويسة الفواتير المطبوعة</span>
+            </div>
+            <form id="settingsForm" class="form-grid">
+              <div class="form-field span-2">
+                <label for="setShopName">اسم المحل / المؤسسة</label>
+                <input type="text" id="setShopName" required>
+              </div>
+              <div class="form-field">
+                <label for="setCommercialReg">رقم السجل التجاري</label>
+                <input type="text" id="setCommercialReg">
+              </div>
+              <div class="form-field">
+                <label for="setTaxNumber">الرقم الضريبي</label>
+                <input type="text" id="setTaxNumber">
+              </div>
+              <div class="form-field">
+                <label for="setPhone">رقم الهاتف</label>
+                <input type="text" id="setPhone">
+              </div>
+              <div class="form-field">
+                <label for="setAddress">العنوان</label>
+                <input type="text" id="setAddress">
+              </div>
+              <div class="form-field">
+                <label for="setCurrency">رمز العملة</label>
+                <input type="text" id="setCurrency" required>
+              </div>
+              <div class="form-field">
+                <label for="setVatRate">نسبة الضريبة (%)</label>
+                <input type="number" id="setVatRate" min="0" max="50" step="0.5" required>
+              </div>
+              <div class="form-field span-2">
+                <label for="setInvoiceFooter">شروط وملاحظات أسفل الفاتورة</label>
+                <textarea id="setInvoiceFooter" rows="3"></textarea>
+              </div>
+              <div class="form-actions span-2">
+                <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+              </div>
+            </form>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: Product Add/Edit -->
+  <div class="modal-backdrop" id="productModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="productModalTitle">إضافة صنف جديد</h3>
+        <button class="icon-btn modal-close" data-close="productModal">&times;</button>
+      </div>
+      <form id="productForm" class="form-grid">
+        <input type="hidden" id="prodId">
+        <div class="form-field">
+          <label for="prodSku">الكود / الباركود</label>
+          <input type="text" id="prodSku" placeholder="يُنشأ تلقائياً إن تُرك فارغاً">
+        </div>
+        <div class="form-field">
+          <label for="prodCategory">القسم</label>
+          <select id="prodCategory" required>
+            <option value="BUILDING">مواد البناء</option>
+            <option value="SANITARY">الأدوات الصحية</option>
+            <option value="ELECTRICAL">الأدوات الكهربائية</option>
+          </select>
+        </div>
+        <div class="form-field span-2">
+          <label for="prodName">اسم الصنف</label>
+          <input type="text" id="prodName" required placeholder="مثال: أسمنت بورتلاندي 50 كجم">
+        </div>
+        <div class="form-field">
+          <label for="prodUnit">وحدة البيع</label>
+          <input type="text" id="prodUnit" list="unitSuggestions" required placeholder="كيس، قطعة، متر، لفة...">
+          <datalist id="unitSuggestions">
+            <option value="كيس"><option value="قطعة"><option value="سيخ"><option value="حبة">
+            <option value="متر"><option value="لفة"><option value="ماسورة"><option value="طقم">
+            <option value="دلو"><option value="جهاز"><option value="علبة"><option value="طن">
+          </datalist>
+        </div>
+        <div class="form-field">
+          <label for="prodLocation">موقع الرف / الساحة</label>
+          <input type="text" id="prodLocation" placeholder="مثال: رف E2 أو ساحة A1">
+        </div>
+        <div class="form-field">
+          <label for="prodCost">سعر التكلفة</label>
+          <input type="number" id="prodCost" min="0" step="0.005" required>
+        </div>
+        <div class="form-field">
+          <label for="prodSell">سعر البيع</label>
+          <input type="number" id="prodSell" min="0" step="0.005" required>
+        </div>
+        <div class="form-field">
+          <label for="prodQty">الكمية الحالية</label>
+          <input type="number" id="prodQty" min="0" step="0.5" required>
+        </div>
+        <div class="form-field">
+          <label for="prodMinStock">حد التنبيه (الحد الأدنى)</label>
+          <input type="number" id="prodMinStock" min="0" step="1" value="5" required>
+        </div>
+        <div class="form-field span-2">
+          <label for="prodSupplier">المورد الرئيسي</label>
+          <input type="text" id="prodSupplier" list="supplierSuggestions" placeholder="اختر أو اكتب اسم المورد">
+          <datalist id="supplierSuggestions"></datalist>
+        </div>
+        <div class="form-field span-2">
+          <label for="prodNotes">ملاحظات</label>
+          <input type="text" id="prodNotes" placeholder="مواصفات أو ضمان">
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn btn-ghost" data-close="productModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ الصنف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Stock Adjust -->
+  <div class="modal-backdrop" id="adjustModal" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>تعديل رصيد المخزون</h3>
+        <button class="icon-btn modal-close" data-close="adjustModal">&times;</button>
+      </div>
+      <form id="adjustForm" class="form-stack">
+        <input type="hidden" id="adjProdId">
+        <p class="muted" id="adjProdLabel"></p>
+        <div class="form-field">
+          <label for="adjDelta">التعديل (أدخل رقم موجب للإضافة أو سالب للخصم)</label>
+          <input type="number" id="adjDelta" step="0.5" required placeholder="مثال: 20 أو -5">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close="adjustModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تطبيق التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Customer Add/Edit -->
+  <div class="modal-backdrop" id="customerModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="customerModalTitle">إضافة عميل / مقاول</h3>
+        <button class="icon-btn modal-close" data-close="customerModal">&times;</button>
+      </div>
+      <form id="customerForm" class="form-grid">
+        <input type="hidden" id="custId">
+        <div class="form-field span-2">
+          <label for="custName">اسم العميل أو المقاول</label>
+          <input type="text" id="custName" required>
+        </div>
+        <div class="form-field">
+          <label for="custType">التصنيف</label>
+          <select id="custType">
+            <option value="INDIVIDUAL">عميل فردي</option>
+            <option value="CONTRACTOR">مقاول</option>
+            <option value="COMPANY">شركة</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="custPhone">رقم الهاتف</label>
+          <input type="text" id="custPhone">
+        </div>
+        <div class="form-field span-2">
+          <label for="custAddress">العنوان / الموقع</label>
+          <input type="text" id="custAddress">
+        </div>
+        <div class="form-field span-2">
+          <label for="custNotes">ملاحظات</label>
+          <input type="text" id="custNotes">
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn btn-ghost" data-close="customerModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Supplier Add/Edit -->
+  <div class="modal-backdrop" id="supplierModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="supplierModalTitle">إضافة مورد جديد</h3>
+        <button class="icon-btn modal-close" data-close="supplierModal">&times;</button>
+      </div>
+      <form id="supplierForm" class="form-grid">
+        <input type="hidden" id="supId">
+        <div class="form-field span-2">
+          <label for="supName">اسم المورد / الشركة</label>
+          <input type="text" id="supName" required>
+        </div>
+        <div class="form-field">
+          <label for="supSpecialty">التخصص</label>
+          <select id="supSpecialty">
+            <option value="BUILDING">مواد البناء</option>
+            <option value="SANITARY">الأدوات الصحية</option>
+            <option value="ELECTRICAL">الأدوات الكهربائية</option>
+            <option value="ALL">شامل</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="supPhone">رقم الهاتف</label>
+          <input type="text" id="supPhone">
+        </div>
+        <div class="form-field span-2">
+          <label for="supAddress">العنوان</label>
+          <input type="text" id="supAddress">
+        </div>
+        <div class="form-field span-2">
+          <label for="supNotes">ملاحظات</label>
+          <input type="text" id="supNotes">
+        </div>
+        <div class="form-actions span-2">
+          <button type="button" class="btn btn-ghost" data-close="supplierModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">حفظ المورد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Purchase / Restock Order -->
+  <div class="modal-backdrop" id="purchaseModal" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>توريد بضاعة للمخزون (أمر شراء)</h3>
+        <button class="icon-btn modal-close" data-close="purchaseModal">&times;</button>
+      </div>
+      <form id="purchaseForm" class="form-stack">
+        <div class="form-field">
+          <label for="poSupplierSelect">المورد</label>
+          <select id="poSupplierSelect"></select>
+        </div>
+        <div class="po-add-row">
+          <select id="poProductSelect"></select>
+          <input type="number" id="poQtyInput" min="0.5" step="0.5" value="20" placeholder="الكمية">
+          <input type="number" id="poCostInput" min="0" step="0.005" placeholder="سعر التكلفة">
+          <button type="button" class="btn btn-outline" id="poAddItemBtn">إضافة</button>
+        </div>
+        <div id="poItemsList" class="po-items-list"></div>
+        <div class="form-field">
+          <label for="poNotesInput">ملاحظات التوريد</label>
+          <input type="text" id="poNotesInput" placeholder="رقم فاتورة المورد أو ملاحظات الاستلام...">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close="purchaseModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تأكيد الاستلام وتحديث المخزون</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Record Debt Payment -->
+  <div class="modal-backdrop" id="paymentModal" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="paymentModalTitle">تسديد دفعة</h3>
+        <button class="icon-btn modal-close" data-close="paymentModal">&times;</button>
+      </div>
+      <form id="paymentForm" class="form-stack">
+        <input type="hidden" id="payTargetType">
+        <input type="hidden" id="payTargetId">
+        <p id="paySummaryLabel" class="muted"></p>
+        <div class="form-field">
+          <label for="payAmountInput">المبلغ المسدد</label>
+          <input type="number" id="payAmountInput" min="0.001" step="0.005" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close="paymentModal">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تأكيد التسديد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Invoice Print Preview -->
+  <div class="modal-backdrop" id="invoicePrintModal" hidden>
+    <div class="modal modal-lg">
+      <div class="modal-header no-print">
+        <h3>معاينة وطباعة الفاتورة</h3>
+        <div class="action-group">
+          <button class="btn btn-primary" id="doPrintInvoiceBtn">طباعة الفاتورة (A4)</button>
+          <button class="icon-btn modal-close" data-close="invoicePrintModal">&times;</button>
+        </div>
+      </div>
+      <div id="printableInvoiceArea" class="invoice-sheet"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
