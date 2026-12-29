@@ -23,9 +23,12 @@ public class Main {
             } catch (NumberFormatException ignored) {}
         }
 
-        String host = System.getenv("K_SERVICE") != null ? "0.0.0.0" : "127.0.0.1";
+        boolean isCloudRun = System.getenv("K_SERVICE") != null;
+        String host = isCloudRun ? "0.0.0.0" : "127.0.0.1";
         Path baseDir = Paths.get("").toAbsolutePath();
-        Path dbFile = baseDir.resolve("database").resolve("shop.db");
+        Path dbFile = isCloudRun
+            ? Paths.get("/tmp", "shop.db")
+            : baseDir.resolve("database").resolve("shop.db");
         Path schemaFile = baseDir.resolve("database").resolve("schema.sql");
         Path webRoot = baseDir.resolve("web");
 
