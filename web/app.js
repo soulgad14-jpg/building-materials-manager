@@ -178,27 +178,46 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
 
+  const KPI_ICONS = {
+    sales: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+    revenue: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    credit: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    stock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
+  };
+
   // --- Dashboard ---
   function renderDashboard() {
     const d = state.dashboard;
     $('dashboardKpis').innerHTML = `
-      <div class="kpi-card">
-        <span class="kpi-label">${esc(t('kpi_today_sales'))}</span>
+      <div class="kpi-card" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_today_sales'))}</span>
+          <span class="kpi-icon-3d">${KPI_ICONS.sales}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.todaySales)}</span>
         <span class="kpi-foot">${esc(t('kpi_today_count', { n: d.todayInvoicesCount || 0 }))}</span>
       </div>
-      <div class="kpi-card success">
-        <span class="kpi-label">${esc(t('kpi_total_rev'))}</span>
+      <div class="kpi-card success" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_total_rev'))}</span>
+          <span class="kpi-icon-3d success">${KPI_ICONS.revenue}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
         <span class="kpi-foot">${esc(t('kpi_est_profit'))} <span class="num">${fmtMoney(d.estimatedProfit)}</span></span>
       </div>
-      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}">
-        <span class="kpi-label">${esc(t('kpi_receivables'))}</span>
+      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_receivables'))}</span>
+          <span class="kpi-icon-3d warn">${KPI_ICONS.credit}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.totalReceivables)}</span>
         <span class="kpi-foot">${esc(t('kpi_receivables_sub'))}</span>
       </div>
-      <div class="kpi-card ${d.lowStockCount > 0 ? 'danger' : ''}">
-        <span class="kpi-label">${esc(t('kpi_low_stock'))}</span>
+      <div class="kpi-card ${d.lowStockCount > 0 ? 'danger' : ''}" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_low_stock'))}</span>
+          <span class="kpi-icon-3d ${d.lowStockCount > 0 ? 'danger' : 'sanitary'}">${KPI_ICONS.stock}</span>
+        </div>
         <span class="kpi-value num">${d.lowStockCount || 0}</span>
         <span class="kpi-foot">${esc(t('kpi_of_total_items', { n: d.totalProducts || 0 }))}</span>
       </div>
@@ -268,7 +287,7 @@
     $('posProductsGrid').innerHTML = list.length === 0
       ? `<div class="empty-state">${esc(t('pos_no_match'))}</div>`
       : list.map((p) => `
-        <button type="button" class="pos-item-card" data-add-cart="${esc(p.id)}" ${p.quantity <= 0 ? 'disabled' : ''}>
+        <button type="button" class="pos-item-card" data-tilt data-add-cart="${esc(p.id)}" ${p.quantity <= 0 ? 'disabled' : ''}>
           <div class="pos-item-top">
             ${catBadge(p.category)}
             <span class="muted num">${esc(p.sku)}</span>
@@ -704,23 +723,35 @@
   function renderReports() {
     const d = state.dashboard;
     $('reportKpis').innerHTML = `
-      <div class="kpi-card">
-        <span class="kpi-label">${esc(t('kpi_total_sales'))}</span>
+      <div class="kpi-card" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_total_sales'))}</span>
+          <span class="kpi-icon-3d">${KPI_ICONS.sales}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
         <span class="kpi-foot">${esc(t('kpi_active_invs', { n: d.activeInvoicesCount || 0 }))}</span>
       </div>
-      <div class="kpi-card success">
-        <span class="kpi-label">${esc(t('kpi_est_profit_title'))}</span>
+      <div class="kpi-card success" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_est_profit_title'))}</span>
+          <span class="kpi-icon-3d success">${KPI_ICONS.revenue}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.estimatedProfit)}</span>
         <span class="kpi-foot">${esc(t('kpi_after_cost'))}</span>
       </div>
-      <div class="kpi-card">
-        <span class="kpi-label">${esc(t('kpi_inv_cost_val'))}</span>
+      <div class="kpi-card" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_inv_cost_val'))}</span>
+          <span class="kpi-icon-3d sanitary">${KPI_ICONS.stock}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.inventoryCostValue)}</span>
         <span class="kpi-foot">${esc(t('kpi_retail_val'))} <span class="num">${fmtMoney(d.inventoryRetailValue)}</span></span>
       </div>
-      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}">
-        <span class="kpi-label">${esc(t('kpi_credit_due'))}</span>
+      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt>
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_credit_due'))}</span>
+          <span class="kpi-icon-3d warn">${KPI_ICONS.credit}</span>
+        </div>
         <span class="kpi-value num">${fmtMoney(d.totalReceivables)}</span>
         <span class="kpi-foot">${esc(t('kpi_pending_collect'))}</span>
       </div>
@@ -1369,8 +1400,37 @@
     });
   }
 
+  function init3DTilt() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let activeCard = null;
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest('[data-tilt]');
+      if (activeCard && activeCard !== card) {
+        activeCard.style.transform = '';
+        activeCard = null;
+      }
+      if (!card || card.disabled) return;
+      activeCard = card;
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rotY = (x - 0.5) * 9;
+      const rotX = (0.5 - y) * 9;
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+      card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (activeCard && !activeCard.contains(e.relatedTarget)) {
+        activeCard.style.transform = '';
+        activeCard = null;
+      }
+    });
+  }
+
   window.I18N.applyDomTranslations();
   bindEvents();
+  init3DTilt();
   refreshAll().catch((err) => {
     console.error(err);
     toast(err.message || t('err_generic'), 'error');
