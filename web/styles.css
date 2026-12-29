@@ -549,6 +549,28 @@ td.num {
   color: var(--text-muted);
 }
 
+.kpi-card[data-nav-action],
+.bar-item[data-nav-action],
+.brand {
+  cursor: pointer;
+}
+
+.kpi-card[data-nav-action]:active {
+  transform: scale(0.98) !important;
+}
+
+.bar-item[data-nav-action] {
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: 10px;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.bar-item[data-nav-action]:hover {
+  background: var(--surface-subtle);
+  transform: translateY(-1px);
+}
+
 .kpi-card.warn .kpi-value { color: var(--warning-fg); }
 .kpi-card.danger .kpi-value { color: var(--danger-fg); }
 .kpi-card.success .kpi-value { color: var(--success-fg); }

@@ -189,7 +189,7 @@
   function renderDashboard() {
     const d = state.dashboard;
     $('dashboardKpis').innerHTML = `
-      <div class="kpi-card" data-tilt>
+      <div class="kpi-card" data-tilt data-nav-action="invoices-all" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_today_sales'))}</span>
           <span class="kpi-icon-3d">${KPI_ICONS.sales}</span>
@@ -197,7 +197,7 @@
         <span class="kpi-value num">${fmtMoney(d.todaySales)}</span>
         <span class="kpi-foot">${esc(t('kpi_today_count', { n: d.todayInvoicesCount || 0 }))}</span>
       </div>
-      <div class="kpi-card success" data-tilt>
+      <div class="kpi-card success" data-tilt data-nav-action="reports" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_total_rev'))}</span>
           <span class="kpi-icon-3d success">${KPI_ICONS.revenue}</span>
@@ -205,7 +205,7 @@
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
         <span class="kpi-foot">${esc(t('kpi_est_profit'))} <span class="num">${fmtMoney(d.estimatedProfit)}</span></span>
       </div>
-      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt>
+      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt data-nav-action="customers-debt" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_receivables'))}</span>
           <span class="kpi-icon-3d warn">${KPI_ICONS.credit}</span>
@@ -213,7 +213,7 @@
         <span class="kpi-value num">${fmtMoney(d.totalReceivables)}</span>
         <span class="kpi-foot">${esc(t('kpi_receivables_sub'))}</span>
       </div>
-      <div class="kpi-card ${d.lowStockCount > 0 ? 'danger' : ''}" data-tilt>
+      <div class="kpi-card ${d.lowStockCount > 0 ? 'danger' : ''}" data-tilt data-nav-action="inventory-low" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_low_stock'))}</span>
           <span class="kpi-icon-3d ${d.lowStockCount > 0 ? 'danger' : 'sanitary'}">${KPI_ICONS.stock}</span>
@@ -234,7 +234,7 @@
       const amount = rev[c.key] || 0;
       const pct = Math.round((amount / maxRev) * 100);
       return `
-        <div class="bar-item">
+        <div class="bar-item" data-nav-action="inventory-cat-${c.key}" role="button" tabindex="0">
           <div class="bar-meta">
             <span>${esc(catLabel(c.key))}</span>
             <span class="num">${fmtMoney(amount)}</span>
@@ -723,7 +723,7 @@
   function renderReports() {
     const d = state.dashboard;
     $('reportKpis').innerHTML = `
-      <div class="kpi-card" data-tilt>
+      <div class="kpi-card" data-tilt data-nav-action="invoices-all" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_total_sales'))}</span>
           <span class="kpi-icon-3d">${KPI_ICONS.sales}</span>
@@ -731,7 +731,7 @@
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
         <span class="kpi-foot">${esc(t('kpi_active_invs', { n: d.activeInvoicesCount || 0 }))}</span>
       </div>
-      <div class="kpi-card success" data-tilt>
+      <div class="kpi-card success" data-tilt data-nav-action="reports-depts" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_est_profit_title'))}</span>
           <span class="kpi-icon-3d success">${KPI_ICONS.revenue}</span>
@@ -739,7 +739,7 @@
         <span class="kpi-value num">${fmtMoney(d.estimatedProfit)}</span>
         <span class="kpi-foot">${esc(t('kpi_after_cost'))}</span>
       </div>
-      <div class="kpi-card" data-tilt>
+      <div class="kpi-card" data-tilt data-nav-action="inventory-all" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_inv_cost_val'))}</span>
           <span class="kpi-icon-3d sanitary">${KPI_ICONS.stock}</span>
@@ -747,7 +747,7 @@
         <span class="kpi-value num">${fmtMoney(d.inventoryCostValue)}</span>
         <span class="kpi-foot">${esc(t('kpi_retail_val'))} <span class="num">${fmtMoney(d.inventoryRetailValue)}</span></span>
       </div>
-      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt>
+      <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}" data-tilt data-nav-action="customers-debt" role="button" tabindex="0">
         <div class="kpi-top">
           <span class="kpi-label">${esc(t('kpi_credit_due'))}</span>
           <span class="kpi-icon-3d warn">${KPI_ICONS.credit}</span>
@@ -942,13 +942,74 @@
       toast(t('msg_logged_out'));
     });
 
+    function handleNavAction(action) {
+      if (action === 'dashboard') {
+        switchView('dashboard');
+      } else if (action === 'invoices-all') {
+        $('invoicesStatusFilter').value = 'ALL';
+        $('invoicesSearchInput').value = '';
+        $('invoicesSubTabs').querySelector('[data-sub="list"]').click();
+        switchView('invoices');
+        renderInvoices();
+      } else if (action === 'reports') {
+        switchView('reports');
+      } else if (action === 'reports-depts') {
+        switchView('reports');
+        $('reportDeptTableBody').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else if (action === 'customers-debt') {
+        $('customersTypeFilter').value = 'DEBT';
+        $('customersSearchInput').value = '';
+        switchView('customers');
+        renderCustomers();
+      } else if (action === 'inventory-low') {
+        $('invCategoryFilter').value = 'ALL';
+        $('invStockFilter').value = 'LOW';
+        $('invSearchInput').value = '';
+        $('invSubTabs').querySelector('[data-sub="products"]').click();
+        switchView('inventory');
+        renderInventory();
+      } else if (action === 'inventory-all') {
+        $('invCategoryFilter').value = 'ALL';
+        $('invStockFilter').value = 'ALL';
+        $('invSearchInput').value = '';
+        $('invSubTabs').querySelector('[data-sub="products"]').click();
+        switchView('inventory');
+        renderInventory();
+      } else if (action.startsWith('inventory-cat-')) {
+        const cat = action.replace('inventory-cat-', '');
+        $('invCategoryFilter').value = cat;
+        $('invStockFilter').value = 'ALL';
+        $('invSearchInput').value = '';
+        $('invSubTabs').querySelector('[data-sub="products"]').click();
+        switchView('inventory');
+        renderInventory();
+      }
+    }
+
+    const brandEl = document.querySelector('.brand');
+    if (brandEl) brandEl.addEventListener('click', () => switchView('dashboard'));
+
+    document.body.addEventListener('click', (e) => {
+      const navEl = e.target.closest('[data-nav-action]');
+      if (navEl) handleNavAction(navEl.dataset.navAction);
+    });
+
+    document.body.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const navEl = e.target.closest('[data-nav-action]');
+      if (navEl) {
+        e.preventDefault();
+        handleNavAction(navEl.dataset.navAction);
+      }
+    });
+
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
     $('quickNewSaleBtn').addEventListener('click', () => switchView('pos'));
     $('invoicesNewSaleBtn').addEventListener('click', () => switchView('pos'));
-    $('dashGoInventoryBtn').addEventListener('click', () => switchView('inventory'));
-    $('dashGoInvoicesBtn').addEventListener('click', () => switchView('invoices'));
+    $('dashGoInventoryBtn').addEventListener('click', () => handleNavAction('inventory-all'));
+    $('dashGoInvoicesBtn').addEventListener('click', () => handleNavAction('invoices-all'));
 
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
