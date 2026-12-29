@@ -7,7 +7,7 @@
   <meta name="description" content="نظام متكامل لإدارة المبيعات والمخزون والفواتير والعملاء والموردين لمحلات بيع مواد البناء والأدوات الصحية والكهربائية.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -25,53 +25,53 @@
         </div>
         <div class="brand-text">
           <span class="brand-name" id="sidebarShopName">مؤسسة البنيان</span>
-          <span class="brand-sub">مواد البناء · الصحية · الكهرباء</span>
+          <span class="brand-sub" data-i18n="brand_sub">مواد البناء · الصحية · الكهرباء</span>
         </div>
       </div>
 
-      <nav class="nav-menu" aria-label="القائمة الرئيسية">
+      <nav class="nav-menu" aria-label="Main Navigation">
         <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-          <span>لوحة التحكم</span>
+          <span data-i18n="nav_dashboard">لوحة التحكم</span>
         </button>
         <button class="nav-item" data-view="pos" id="nav-pos">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          <span>نقطة البيع (الكاشير)</span>
+          <span data-i18n="nav_pos">نقطة البيع (الكاشير)</span>
         </button>
         <button class="nav-item" data-view="inventory" id="nav-inventory">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-          <span>المخزون والأصناف</span>
+          <span data-i18n="nav_inventory">المخزون والأصناف</span>
           <span class="nav-badge" id="navLowStockBadge" hidden>0</span>
         </button>
         <button class="nav-item" data-view="invoices" id="nav-invoices">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span>الفواتير والمبيعات</span>
+          <span data-i18n="nav_invoices">الفواتير والمبيعات</span>
         </button>
         <button class="nav-item" data-view="customers" id="nav-customers">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span>العملاء والمقاولون</span>
+          <span data-i18n="nav_customers">العملاء والمقاولون</span>
         </button>
         <button class="nav-item" data-view="suppliers" id="nav-suppliers">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-          <span>الموردون والمشتريات</span>
+          <span data-i18n="nav_suppliers">الموردون والمشتريات</span>
         </button>
         <button class="nav-item" data-view="reports" id="nav-reports">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span>التقارير المالية</span>
+          <span data-i18n="nav_reports">التقارير المالية</span>
         </button>
         <button class="nav-item" data-view="users" id="nav-users">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5z"/><path d="M20 21v-2a4 4 0 0 0-3-3.87"/><path d="M4 21v-2a4 4 0 0 1 4-4h4"/></svg>
-          <span>المستخدمون والصلاحيات</span>
+          <span data-i18n="nav_users">المستخدمون والصلاحيات</span>
         </button>
         <button class="nav-item" data-view="settings" id="nav-settings">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span>إعدادات المحل</span>
+          <span data-i18n="nav_settings">إعدادات المحل</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
-        <button class="btn btn-primary btn-full" id="quickNewSaleBtn">
-          <span>+ فاتورة بيع جديدة</span>
+        <button class="btn btn-primary btn-full" id="quickNewSaleBtn" data-i18n="btn_quick_sale">
+          + فاتورة بيع جديدة
         </button>
       </div>
     </aside>
@@ -80,7 +80,7 @@
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-right">
-          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="فتح القائمة">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <div>
@@ -89,11 +89,16 @@
           </div>
         </div>
         <div class="topbar-left">
-          <button class="btn btn-sm btn-outline" id="userSessionBtn" title="تسجيل الدخول أو تبديل المستخدم">
-            <span id="currentUserLabel">تسجيل الدخول</span>
+          <select id="langSelect" class="lang-select" aria-label="Language">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+          <button class="btn btn-sm btn-outline" id="userSessionBtn" data-i18n-title="modal_login_title">
+            <span id="currentUserLabel" data-i18n="btn_login">تسجيل الدخول</span>
           </button>
           <span class="date-pill" id="todayDateLabel"></span>
-          <button class="icon-btn" id="themeToggleBtn" title="تبديل المظهر النهاري / الليلي" aria-label="تبديل المظهر">
+          <button class="icon-btn" id="themeToggleBtn" data-i18n-title="theme_toggle" aria-label="Theme">
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
         </div>
@@ -107,16 +112,16 @@
           <div class="grid-two">
             <article class="card">
               <div class="card-header">
-                <h2>توزيع المبيعات حسب القسم</h2>
-                <span class="muted">مواد البناء · الصحية · الكهربائية</span>
+                <h2 data-i18n="dash_sales_by_cat">توزيع المبيعات حسب القسم</h2>
+                <span class="muted" data-i18n="brand_sub">مواد البناء · الصحية · الكهرباء</span>
               </div>
               <div id="categoryBars" class="bars-list"></div>
             </article>
 
             <article class="card">
               <div class="card-header">
-                <h2>تنبيهات نقص المخزون</h2>
-                <button class="btn btn-sm btn-ghost" id="dashGoInventoryBtn">إدارة المخزون</button>
+                <h2 data-i18n="dash_low_stock">تنبيهات نقص المخزون</h2>
+                <button class="btn btn-sm btn-ghost" id="dashGoInventoryBtn" data-i18n="dash_manage_inv">إدارة المخزون</button>
               </div>
               <div id="lowStockList" class="alert-list"></div>
             </article>
@@ -124,20 +129,20 @@
 
           <article class="card">
             <div class="card-header">
-              <h2>أحدث الفواتير</h2>
-              <button class="btn btn-sm btn-ghost" id="dashGoInvoicesBtn">عرض كل الفواتير</button>
+              <h2 data-i18n="dash_recent_inv">أحدث الفواتير</h2>
+              <button class="btn btn-sm btn-ghost" id="dashGoInvoicesBtn" data-i18n="dash_all_inv">عرض كل الفواتير</button>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>رقم الفاتورة</th>
-                    <th>التاريخ</th>
-                    <th>العميل</th>
-                    <th>طريقة الدفع</th>
-                    <th>الإجمالي</th>
-                    <th>الحالة</th>
-                    <th>إجراء</th>
+                    <th data-i18n="th_inv_no">رقم الفاتورة</th>
+                    <th data-i18n="th_date">التاريخ</th>
+                    <th data-i18n="th_customer">العميل</th>
+                    <th data-i18n="th_pay_method">طريقة الدفع</th>
+                    <th data-i18n="th_total">الإجمالي</th>
+                    <th data-i18n="th_status">الحالة</th>
+                    <th data-i18n="th_action">إجراء</th>
                   </tr>
                 </thead>
                 <tbody id="recentInvoicesBody"></tbody>
@@ -149,77 +154,73 @@
         <!-- VIEW: POS (CASHIER) -->
         <section class="view" id="view-pos">
           <div class="pos-layout">
-            <!-- Catalog Column -->
             <div class="pos-catalog">
               <div class="pos-toolbar">
                 <div class="search-box">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                  <input type="search" id="posSearchInput" placeholder="ابحث بالاسم أو الكود (مثل: أسمنت، خلاط، ELC-001)...">
+                  <input type="search" id="posSearchInput" data-i18n-ph="pos_search_ph" placeholder="ابحث بالاسم أو الكود...">
                 </div>
                 <div class="chip-group" id="posCategoryTabs">
-                  <button class="chip active" data-cat="ALL">الكل</button>
-                  <button class="chip" data-cat="BUILDING">مواد البناء</button>
-                  <button class="chip" data-cat="SANITARY">الأدوات الصحية</button>
-                  <button class="chip" data-cat="ELECTRICAL">الأدوات الكهربائية</button>
+                  <button class="chip active" data-cat="ALL" data-i18n="cat_ALL">الكل</button>
+                  <button class="chip" data-cat="BUILDING" data-i18n="cat_BUILDING">مواد البناء</button>
+                  <button class="chip" data-cat="SANITARY" data-i18n="cat_SANITARY">الأدوات الصحية</button>
+                  <button class="chip" data-cat="ELECTRICAL" data-i18n="cat_ELECTRICAL">الأدوات الكهربائية</button>
                 </div>
               </div>
               <div class="pos-products-grid" id="posProductsGrid"></div>
             </div>
 
-            <!-- Cart & Checkout Column -->
             <aside class="pos-cart card">
               <div class="card-header">
-                <h2>سلة الفاتورة</h2>
-                <button class="btn btn-sm btn-ghost danger-text" id="clearCartBtn">تفريغ</button>
+                <h2 data-i18n="pos_cart_title">سلة الفاتورة</h2>
+                <button class="btn btn-sm btn-ghost danger-text" id="clearCartBtn" data-i18n="pos_clear_cart">تفريغ</button>
               </div>
 
               <div class="cart-customer-row">
-                <label for="posCustomerSelect">العميل / المقاول</label>
+                <label for="posCustomerSelect" data-i18n="pos_customer_lbl">العميل / المقاول</label>
                 <select id="posCustomerSelect"></select>
               </div>
 
-              <div class="cart-items" id="posCartItems">
-                <div class="empty-state">اختر الأصناف من القائمة لإضافتها إلى الفاتورة</div>
-              </div>
+              <div class="cart-items" id="posCartItems"></div>
 
               <div class="cart-summary">
                 <div class="summary-row">
-                  <span>المجموع الفرعي</span>
+                  <span data-i18n="pos_subtotal">المجموع الفرعي</span>
                   <strong class="num" id="cartSubtotal">0.000</strong>
                 </div>
                 <div class="summary-row input-inline-row">
-                  <label for="posDiscountInput">الخصم</label>
+                  <label for="posDiscountInput" data-i18n="pos_discount">الخصم</label>
                   <input type="number" id="posDiscountInput" min="0" step="0.1" value="0">
                 </div>
                 <div class="summary-row">
-                  <span>ضريبة القيمة المضافة (<span id="cartVatRateLabel">5</span>%)</span>
+                  <span><span data-i18n="pos_vat">ضريبة القيمة المضافة</span> (<span id="cartVatRateLabel">5</span>%)</span>
                   <strong class="num" id="cartTaxAmount">0.000</strong>
                 </div>
                 <div class="summary-row total-row">
-                  <span>الإجمالي المستحق</span>
+                  <span data-i18n="pos_grand_total">الإجمالي المستحق</span>
                   <strong class="num" id="cartGrandTotal">0.000</strong>
                 </div>
 
                 <div class="payment-methods">
-                  <label>طريقة الدفع</label>
+                  <label data-i18n="pos_pay_method">طريقة الدفع</label>
                   <div class="pay-pills" id="posPaymentPills">
-                    <button type="button" class="pay-pill active" data-method="CASH">نقدي</button>
-                    <button type="button" class="pay-pill" data-method="CARD">بطاقة</button>
-                    <button type="button" class="pay-pill" data-method="TRANSFER">تحويل</button>
-                    <button type="button" class="pay-pill" data-method="CREDIT">آجل / جزئي</button>
+                    <button type="button" class="pay-pill active" data-method="CASH" data-i18n="pay_CASH">نقدي</button>
+                    <button type="button" class="pay-pill" data-method="CARD" data-i18n="pay_CARD_SHORT">بطاقة</button>
+                    <button type="button" class="pay-pill" data-method="TRANSFER" data-i18n="pay_TRANSFER_SHORT">تحويل</button>
+                    <button type="button" class="pay-pill" data-method="CREDIT" data-i18n="pay_CREDIT_SHORT">آجل / جزئي</button>
                   </div>
                 </div>
 
                 <div class="credit-paid-row" id="posPaidRow" hidden>
-                  <label for="posPaidAmountInput">المبلغ المدفوع الآن</label>
+                  <label for="posPaidAmountInput" data-i18n="pos_paid_now">المبلغ المدفوع الآن</label>
                   <input type="number" id="posPaidAmountInput" min="0" step="0.1" value="0">
                 </div>
 
                 <div class="cart-notes-row">
-                  <input type="text" id="posNotesInput" placeholder="ملاحظات الفاتورة أو موقع التسليم (اختياري)...">
+                  <input type="text" id="posNotesInput" data-i18n-ph="pos_notes_ph" placeholder="ملاحظات الفاتورة...">
                 </div>
 
-                <button class="btn btn-primary btn-lg btn-full" id="checkoutBtn">
+                <button class="btn btn-primary btn-lg btn-full" id="checkoutBtn" data-i18n="pos_checkout_btn">
                   إصدار الفاتورة والطباعة
                 </button>
               </div>
@@ -231,28 +232,28 @@
         <section class="view" id="view-inventory">
           <div class="section-bar">
             <div class="chip-group" id="invSubTabs">
-              <button class="chip active" data-sub="products">أصناف المخزن</button>
-              <button class="chip" data-sub="movements">سجل حركات المخزن</button>
+              <button class="chip active" data-sub="products" data-i18n="tab_inv_products">أصناف المخزن</button>
+              <button class="chip" data-sub="movements" data-i18n="tab_inv_movements">سجل حركات المخزن</button>
             </div>
-            <button class="btn btn-primary" id="addProductBtn">+ إضافة صنف جديد</button>
+            <button class="btn btn-primary" id="addProductBtn" data-i18n="btn_add_product">+ إضافة صنف جديد</button>
           </div>
 
           <div id="invProductsPanel" class="form-stack">
             <div class="filters-row">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="invSearchInput" placeholder="ابحث في المخزون بالاسم، الكود، أو المورد...">
+                <input type="search" id="invSearchInput" data-i18n-ph="inv_search_ph" placeholder="ابحث في المخزون...">
               </div>
               <select id="invCategoryFilter">
-                <option value="ALL">جميع الأقسام</option>
-                <option value="BUILDING">مواد البناء</option>
-                <option value="SANITARY">الأدوات الصحية</option>
-                <option value="ELECTRICAL">الأدوات الكهربائية</option>
+                <option value="ALL" data-i18n="filter_all_depts">جميع الأقسام</option>
+                <option value="BUILDING" data-i18n="cat_BUILDING">مواد البناء</option>
+                <option value="SANITARY" data-i18n="cat_SANITARY">الأدوات الصحية</option>
+                <option value="ELECTRICAL" data-i18n="cat_ELECTRICAL">الأدوات الكهربائية</option>
               </select>
               <select id="invStockFilter">
-                <option value="ALL">كل الحالات</option>
-                <option value="LOW">مخزون منخفض</option>
-                <option value="OUT">نفد من المخزون</option>
+                <option value="ALL" data-i18n="filter_all_states">كل الحالات</option>
+                <option value="LOW" data-i18n="filter_low_stock">مخزون منخفض</option>
+                <option value="OUT" data-i18n="filter_out_stock">نفد من المخزون</option>
               </select>
             </div>
 
@@ -261,15 +262,15 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>الكود</th>
-                      <th>اسم الصنف والموقع</th>
-                      <th>القسم</th>
-                      <th>الوحدة</th>
-                      <th>التكلفة</th>
-                      <th>سعر البيع</th>
-                      <th>الكمية المتوفرة</th>
-                      <th>الحالة</th>
-                      <th>إجراءات</th>
+                      <th data-i18n="th_sku">الكود</th>
+                      <th data-i18n="th_prod_loc">اسم الصنف والموقع</th>
+                      <th data-i18n="th_dept">القسم</th>
+                      <th data-i18n="th_unit">الوحدة</th>
+                      <th data-i18n="th_cost">التكلفة</th>
+                      <th data-i18n="th_sell">سعر البيع</th>
+                      <th data-i18n="th_qty_avail">الكمية المتوفرة</th>
+                      <th data-i18n="th_status">الحالة</th>
+                      <th data-i18n="th_actions">إجراءات</th>
                     </tr>
                   </thead>
                   <tbody id="inventoryTableBody"></tbody>
@@ -280,21 +281,21 @@
 
           <article class="card" id="invMovementsPanel" hidden>
             <div class="card-header">
-              <h2>سجل حركات المخزن (وارد / منصرف / جرد / مرتجع)</h2>
-              <span class="muted">يُسجّل تلقائياً مع كل فاتورة مبيعات أو توريد أو تعديل رصيد</span>
+              <h2 data-i18n="mov_title">سجل حركات المخزن (وارد / منصرف / جرد / مرتجع)</h2>
+              <span class="muted" data-i18n="mov_sub">يُسجّل تلقائياً مع كل فاتورة مبيعات أو توريد أو تعديل رصيد</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>الصنف</th>
-                    <th>نوع الحركة</th>
-                    <th>التغيير</th>
-                    <th>الرصيد بعد الحركة</th>
-                    <th>المرجع</th>
-                    <th>المستخدم</th>
-                    <th>ملاحظات</th>
+                    <th data-i18n="th_date">التاريخ</th>
+                    <th data-i18n="th_product">الصنف</th>
+                    <th data-i18n="th_mov_type">نوع الحركة</th>
+                    <th data-i18n="th_change">التغيير</th>
+                    <th data-i18n="th_after_bal">الرصيد بعد الحركة</th>
+                    <th data-i18n="th_ref">المرجع</th>
+                    <th data-i18n="th_user">المستخدم</th>
+                    <th data-i18n="th_notes">ملاحظات</th>
                   </tr>
                 </thead>
                 <tbody id="stockMovementsBody"></tbody>
@@ -307,24 +308,24 @@
         <section class="view" id="view-invoices">
           <div class="section-bar">
             <div class="chip-group" id="invoicesSubTabs">
-              <button class="chip active" data-sub="list">فواتير المبيعات</button>
-              <button class="chip" data-sub="payments">سجل التحصيلات والمدفوعات</button>
+              <button class="chip active" data-sub="list" data-i18n="tab_inv_list">فواتير المبيعات</button>
+              <button class="chip" data-sub="payments" data-i18n="tab_inv_payments">سجل التحصيلات والمدفوعات</button>
             </div>
-            <button class="btn btn-primary" id="invoicesNewSaleBtn">+ فاتورة جديدة</button>
+            <button class="btn btn-primary" id="invoicesNewSaleBtn" data-i18n="btn_new_invoice">+ فاتورة جديدة</button>
           </div>
 
           <div id="invoicesListPanel" class="form-stack">
             <div class="filters-row">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="invoicesSearchInput" placeholder="ابحث برقم الفاتورة أو اسم العميل أو الكاشير...">
+                <input type="search" id="invoicesSearchInput" data-i18n-ph="invoices_search_ph" placeholder="ابحث برقم الفاتورة أو العميل...">
               </div>
               <select id="invoicesStatusFilter">
-                <option value="ALL">كل الحالات</option>
-                <option value="PAID">مدفوعة</option>
-                <option value="PARTIAL">مدفوعة جزئياً</option>
-                <option value="CREDIT">آجل</option>
-                <option value="VOIDED">ملغاة / مرتجع</option>
+                <option value="ALL" data-i18n="filter_all_states">كل الحالات</option>
+                <option value="PAID" data-i18n="status_PAID">مدفوعة</option>
+                <option value="PARTIAL" data-i18n="status_PARTIAL">مدفوعة جزئياً</option>
+                <option value="CREDIT" data-i18n="status_CREDIT">آجل</option>
+                <option value="VOIDED" data-i18n="status_VOIDED">ملغاة / مرتجع</option>
               </select>
             </div>
 
@@ -333,16 +334,16 @@
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>رقم الفاتورة</th>
-                      <th>التاريخ</th>
-                      <th>العميل</th>
-                      <th>البائع</th>
-                      <th>طريقة الدفع</th>
-                      <th>الإجمالي</th>
-                      <th>المدفوع</th>
-                      <th>المتبقي</th>
-                      <th>الحالة</th>
-                      <th>إجراءات</th>
+                      <th data-i18n="th_inv_no">رقم الفاتورة</th>
+                      <th data-i18n="th_date">التاريخ</th>
+                      <th data-i18n="th_customer">العميل</th>
+                      <th data-i18n="th_cashier">البائع</th>
+                      <th data-i18n="th_pay_method">طريقة الدفع</th>
+                      <th data-i18n="th_total">الإجمالي</th>
+                      <th data-i18n="th_paid">المدفوع</th>
+                      <th data-i18n="th_remaining">المتبقي</th>
+                      <th data-i18n="th_status">الحالة</th>
+                      <th data-i18n="th_actions">إجراءات</th>
                     </tr>
                   </thead>
                   <tbody id="invoicesTableBody"></tbody>
@@ -353,20 +354,20 @@
 
           <article class="card" id="paymentsListPanel" hidden>
             <div class="card-header">
-              <h2>سجل التحصيلات والمدفوعات</h2>
-              <span class="muted">جميع الدفعات النقدية والبنكية وسداد الذمم الآجلة</span>
+              <h2 data-i18n="pay_log_title">سجل التحصيلات والمدفوعات</h2>
+              <span class="muted" data-i18n="pay_log_sub">جميع الدفعات النقدية والبنكية وسداد الذمم الآجلة</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>رقم الفاتورة</th>
-                    <th>العميل</th>
-                    <th>المبلغ المحصل</th>
-                    <th>الوسيلة</th>
-                    <th>المُحصّل</th>
-                    <th>ملاحظات</th>
+                    <th data-i18n="th_date">التاريخ</th>
+                    <th data-i18n="th_inv_no">رقم الفاتورة</th>
+                    <th data-i18n="th_customer">العميل</th>
+                    <th data-i18n="th_amount_collected">المبلغ المحصل</th>
+                    <th data-i18n="th_method">الوسيلة</th>
+                    <th data-i18n="th_collector">المُحصّل</th>
+                    <th data-i18n="th_notes">ملاحظات</th>
                   </tr>
                 </thead>
                 <tbody id="paymentsTableBody"></tbody>
@@ -381,17 +382,17 @@
             <div class="filters-row">
               <div class="search-box">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="search" id="customersSearchInput" placeholder="ابحث باسم العميل أو رقم الهاتف...">
+                <input type="search" id="customersSearchInput" data-i18n-ph="cust_search_ph" placeholder="ابحث باسم العميل أو الهاتف...">
               </div>
               <select id="customersTypeFilter">
-                <option value="ALL">الكل</option>
-                <option value="CONTRACTOR">المقاولون</option>
-                <option value="COMPANY">الشركات</option>
-                <option value="INDIVIDUAL">الأفراد</option>
-                <option value="DEBT">عليهم رصيد آجل فقط</option>
+                <option value="ALL" data-i18n="cat_ALL">الكل</option>
+                <option value="CONTRACTOR" data-i18n="filter_contractors">المقاولون</option>
+                <option value="COMPANY" data-i18n="filter_companies">الشركات</option>
+                <option value="INDIVIDUAL" data-i18n="filter_individuals">الأفراد</option>
+                <option value="DEBT" data-i18n="filter_debt_only">عليهم رصيد آجل فقط</option>
               </select>
             </div>
-            <button class="btn btn-primary" id="addCustomerBtn">+ إضافة عميل / مقاول</button>
+            <button class="btn btn-primary" id="addCustomerBtn" data-i18n="btn_add_customer">+ إضافة عميل / مقاول</button>
           </div>
 
           <article class="card">
@@ -399,13 +400,13 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>الاسم</th>
-                    <th>التصنيف</th>
-                    <th>الهاتف</th>
-                    <th>العنوان</th>
-                    <th>إجمالي المشتريات</th>
-                    <th>الرصيد الآجل (المتبقي)</th>
-                    <th>إجراءات</th>
+                    <th data-i18n="th_name">الاسم</th>
+                    <th data-i18n="th_type">التصنيف</th>
+                    <th data-i18n="th_phone">الهاتف</th>
+                    <th data-i18n="th_address">العنوان</th>
+                    <th data-i18n="th_total_purchases">إجمالي المشتريات</th>
+                    <th data-i18n="th_credit_bal">الرصيد الآجل (المتبقي)</th>
+                    <th data-i18n="th_actions">إجراءات</th>
                   </tr>
                 </thead>
                 <tbody id="customersTableBody"></tbody>
@@ -418,30 +419,30 @@
         <section class="view" id="view-suppliers">
           <div class="section-bar">
             <div class="chip-group" id="supSubTabs">
-              <button class="chip active" data-sub="purchases">أوامر الشراء والتوريد</button>
-              <button class="chip" data-sub="suppliers">دليل الموردين</button>
+              <button class="chip active" data-sub="purchases" data-i18n="tab_purchases">أوامر الشراء والتوريد</button>
+              <button class="chip" data-sub="suppliers" data-i18n="tab_suppliers">دليل الموردين</button>
             </div>
             <div class="action-group">
-              <button class="btn btn-outline" id="addSupplierBtn">+ مورد جديد</button>
-              <button class="btn btn-primary" id="newPurchaseBtn">+ توريد بضاعة للمخزون</button>
+              <button class="btn btn-outline" id="addSupplierBtn" data-i18n="btn_add_supplier">+ مورد جديد</button>
+              <button class="btn btn-primary" id="newPurchaseBtn" data-i18n="btn_new_purchase">+ توريد بضاعة للمخزون</button>
             </div>
           </div>
 
           <article class="card" id="purchasesPanel">
             <div class="card-header">
-              <h2>سجل توريد المشتريات</h2>
-              <span class="muted">يتم تحديث كميات المخزون تلقائياً عند تسجيل أمر الشراء</span>
+              <h2 data-i18n="po_log_title">سجل توريد المشتريات</h2>
+              <span class="muted" data-i18n="po_log_sub">يتم تحديث كميات المخزون تلقائياً عند تسجيل أمر الشراء</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>رقم الأمر</th>
-                    <th>التاريخ</th>
-                    <th>المورد</th>
-                    <th>تفاصيل الأصناف</th>
-                    <th>الإجمالي</th>
-                    <th>ملاحظات</th>
+                    <th data-i18n="th_po_no">رقم الأمر</th>
+                    <th data-i18n="th_date">التاريخ</th>
+                    <th data-i18n="th_supplier">المورد</th>
+                    <th data-i18n="th_items_details">تفاصيل الأصناف</th>
+                    <th data-i18n="th_total">الإجمالي</th>
+                    <th data-i18n="th_notes">ملاحظات</th>
                   </tr>
                 </thead>
                 <tbody id="purchasesTableBody"></tbody>
@@ -451,18 +452,18 @@
 
           <article class="card" id="suppliersPanel" hidden>
             <div class="card-header">
-              <h2>قائمة الموردين</h2>
+              <h2 data-i18n="sup_list_title">قائمة الموردين</h2>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>اسم المورد</th>
-                    <th>التخصص</th>
-                    <th>الهاتف</th>
-                    <th>العنوان</th>
-                    <th>ملاحظات</th>
-                    <th>إجراءات</th>
+                    <th data-i18n="th_supplier_name">اسم المورد</th>
+                    <th data-i18n="th_specialty">التخصص</th>
+                    <th data-i18n="th_phone">الهاتف</th>
+                    <th data-i18n="th_address">العنوان</th>
+                    <th data-i18n="th_notes">ملاحظات</th>
+                    <th data-i18n="th_actions">إجراءات</th>
                   </tr>
                 </thead>
                 <tbody id="suppliersTableBody"></tbody>
@@ -475,17 +476,17 @@
         <section class="view" id="view-reports">
           <div class="section-bar">
             <div class="filters-row">
-              <label for="repFromDate" class="muted">من:</label>
+              <label for="repFromDate" class="muted" data-i18n="lbl_from">من:</label>
               <input type="date" id="repFromDate">
-              <label for="repToDate" class="muted">إلى:</label>
+              <label for="repToDate" class="muted" data-i18n="lbl_to">إلى:</label>
               <input type="date" id="repToDate">
-              <button class="btn btn-outline" id="applyReportFilterBtn">تطبيق الفلتر</button>
-              <button class="btn btn-ghost" id="resetReportFilterBtn">الكل</button>
+              <button class="btn btn-outline" id="applyReportFilterBtn" data-i18n="btn_apply_filter">تطبيق الفلتر</button>
+              <button class="btn btn-ghost" id="resetReportFilterBtn" data-i18n="btn_reset_filter">الكل</button>
             </div>
             <div class="action-group">
-              <button class="btn btn-outline" id="saveReportBtn">حفظ التقرير بالأرشيف</button>
-              <a class="btn btn-outline" href="/api/reports/export.csv" download="invoices-report.csv">تصدير Excel CSV</a>
-              <button class="btn btn-primary" id="printReportBtn">طباعة التقرير</button>
+              <button class="btn btn-outline" id="saveReportBtn" data-i18n="btn_save_report">حفظ التقرير بالأرشيف</button>
+              <a class="btn btn-outline" href="/api/reports/export.csv" download="invoices-report.csv" data-i18n="btn_export_csv">تصدير Excel CSV</a>
+              <button class="btn btn-primary" id="printReportBtn" data-i18n="btn_print_report">طباعة التقرير</button>
             </div>
           </div>
 
@@ -494,16 +495,16 @@
           <div class="grid-two">
             <article class="card">
               <div class="card-header">
-                <h2>أداء الأقسام الثلاثة</h2>
+                <h2 data-i18n="rep_dept_perf">أداء الأقسام الثلاثة</h2>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>القسم</th>
-                      <th>عدد الأصناف</th>
-                      <th>المبيعات</th>
-                      <th>الربح التقديري</th>
+                      <th data-i18n="th_dept">القسم</th>
+                      <th data-i18n="th_prod_count">عدد الأصناف</th>
+                      <th data-i18n="th_sales">المبيعات</th>
+                      <th data-i18n="th_profit">الربح التقديري</th>
                     </tr>
                   </thead>
                   <tbody id="reportDeptTableBody"></tbody>
@@ -513,7 +514,7 @@
 
             <article class="card">
               <div class="card-header">
-                <h2>توزيع وسائل الدفع</h2>
+                <h2 data-i18n="rep_pay_dist">توزيع وسائل الدفع</h2>
               </div>
               <div id="paymentBars" class="bars-list"></div>
             </article>
@@ -522,17 +523,17 @@
           <div class="grid-two">
             <article class="card">
               <div class="card-header">
-                <h2>تقرير المبيعات اليومية</h2>
+                <h2 data-i18n="rep_daily_sales">تقرير المبيعات اليومية</h2>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>التاريخ</th>
-                      <th>الفواتير</th>
-                      <th>المبيعات</th>
-                      <th>المحصل</th>
-                      <th>الآجل</th>
+                      <th data-i18n="th_date">التاريخ</th>
+                      <th data-i18n="th_invoices">الفواتير</th>
+                      <th data-i18n="th_sales">المبيعات</th>
+                      <th data-i18n="th_collected">المحصل</th>
+                      <th data-i18n="th_credit">الآجل</th>
                     </tr>
                   </thead>
                   <tbody id="dailySalesBody"></tbody>
@@ -542,16 +543,16 @@
 
             <article class="card">
               <div class="card-header">
-                <h2>مبيعات المستخدمين (الكاشير)</h2>
+                <h2 data-i18n="rep_cashier_sales">مبيعات المستخدمين (الكاشير)</h2>
               </div>
               <div class="table-wrap">
                 <table class="data-table">
                   <thead>
                     <tr>
-                      <th>المستخدم</th>
-                      <th>عدد الفواتير</th>
-                      <th>إجمالي المبيعات</th>
-                      <th>المحصل</th>
+                      <th data-i18n="th_user">المستخدم</th>
+                      <th data-i18n="th_inv_count">عدد الفواتير</th>
+                      <th data-i18n="th_total_sales">إجمالي المبيعات</th>
+                      <th data-i18n="th_collected">المحصل</th>
                     </tr>
                   </thead>
                   <tbody id="cashierSalesBody"></tbody>
@@ -562,16 +563,16 @@
 
           <article class="card">
             <div class="card-header">
-              <h2>الأصناف الأعلى مبيعاً</h2>
+              <h2 data-i18n="rep_top_products">الأصناف الأعلى مبيعاً</h2>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>الصنف</th>
-                    <th>القسم</th>
-                    <th>الكمية المباعة</th>
-                    <th>إجمالي المبيعات</th>
+                    <th data-i18n="th_product">الصنف</th>
+                    <th data-i18n="th_dept">القسم</th>
+                    <th data-i18n="th_qty_sold">الكمية المباعة</th>
+                    <th data-i18n="th_total_sales">إجمالي المبيعات</th>
                   </tr>
                 </thead>
                 <tbody id="topProductsBody"></tbody>
@@ -581,21 +582,21 @@
 
           <article class="card">
             <div class="card-header">
-              <h2>أرشيف التقارير المحفوظة</h2>
-              <span class="muted">لقطات تقارير مالية محفوظة للمراجعة الدورية</span>
+              <h2 data-i18n="rep_archive_title">أرشيف التقارير المحفوظة</h2>
+              <span class="muted" data-i18n="rep_archive_sub">لقطات تقارير مالية محفوظة للمراجعة الدورية</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>عنوان التقرير</th>
-                    <th>الفترة</th>
-                    <th>الفواتير</th>
-                    <th>إجمالي المبيعات</th>
-                    <th>الربح التقديري</th>
-                    <th>بواسطة</th>
-                    <th>التاريخ</th>
-                    <th>إجراء</th>
+                    <th data-i18n="th_rep_title">عنوان التقرير</th>
+                    <th data-i18n="th_period">الفترة</th>
+                    <th data-i18n="th_invoices">الفواتير</th>
+                    <th data-i18n="th_total_sales">إجمالي المبيعات</th>
+                    <th data-i18n="th_profit">الربح التقديري</th>
+                    <th data-i18n="th_by">بواسطة</th>
+                    <th data-i18n="th_date">التاريخ</th>
+                    <th data-i18n="th_action">إجراء</th>
                   </tr>
                 </thead>
                 <tbody id="savedReportsBody"></tbody>
@@ -608,28 +609,28 @@
         <section class="view" id="view-users">
           <div class="section-bar">
             <div class="chip-group" id="usersSubTabs">
-              <button class="chip active" data-sub="accounts">حسابات المستخدمين</button>
-              <button class="chip" data-sub="logs">سجل النشاط والعمليات</button>
+              <button class="chip active" data-sub="accounts" data-i18n="tab_user_accounts">حسابات المستخدمين</button>
+              <button class="chip" data-sub="logs" data-i18n="tab_activity_logs">سجل النشاط والعمليات</button>
             </div>
-            <button class="btn btn-primary" id="addUserBtn">+ إضافة مستخدم جديد</button>
+            <button class="btn btn-primary" id="addUserBtn" data-i18n="btn_add_user">+ إضافة مستخدم جديد</button>
           </div>
 
           <article class="card" id="usersAccountsPanel">
             <div class="card-header">
-              <h2>المستخدمون والصلاحيات</h2>
-              <span class="muted">إدارة صلاحيات المدير العام، الكاشير، أمين المخزن، والمحاسب</span>
+              <h2 data-i18n="users_panel_title">المستخدمون والصلاحيات</h2>
+              <span class="muted" data-i18n="users_panel_sub">إدارة صلاحيات المدير العام، الكاشير، أمين المخزن، والمحاسب</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>الاسم الكامل</th>
-                    <th>اسم الدخول</th>
-                    <th>الصلاحية</th>
-                    <th>الهاتف</th>
-                    <th>الحالة</th>
-                    <th>آخر تسجيل دخول</th>
-                    <th>إجراءات</th>
+                    <th data-i18n="th_full_name">الاسم الكامل</th>
+                    <th data-i18n="th_username">اسم الدخول</th>
+                    <th data-i18n="th_role">الصلاحية</th>
+                    <th data-i18n="th_phone">الهاتف</th>
+                    <th data-i18n="th_status">الحالة</th>
+                    <th data-i18n="th_last_login">آخر تسجيل دخول</th>
+                    <th data-i18n="th_actions">إجراءات</th>
                   </tr>
                 </thead>
                 <tbody id="usersTableBody"></tbody>
@@ -639,18 +640,18 @@
 
           <article class="card" id="usersLogsPanel" hidden>
             <div class="card-header">
-              <h2>سجل نشاط المستخدمين</h2>
-              <span class="muted">تتبع عمليات الدخول، الفواتير، تعديلات المخزن، والمستخدمين</span>
+              <h2 data-i18n="logs_panel_title">سجل نشاط المستخدمين</h2>
+              <span class="muted" data-i18n="logs_panel_sub">تتبع عمليات الدخول، الفواتير، تعديلات المخزن، والمستخدمين</span>
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>التاريخ والوقت</th>
-                    <th>المستخدم</th>
-                    <th>العملية</th>
-                    <th>القسم</th>
-                    <th>التفاصيل</th>
+                    <th data-i18n="th_datetime">التاريخ والوقت</th>
+                    <th data-i18n="th_user">المستخدم</th>
+                    <th data-i18n="th_operation">العملية</th>
+                    <th data-i18n="th_dept">القسم</th>
+                    <th data-i18n="th_details">التفاصيل</th>
                   </tr>
                 </thead>
                 <tbody id="activityLogsBody"></tbody>
@@ -663,45 +664,45 @@
         <section class="view" id="view-settings">
           <article class="card settings-card">
             <div class="card-header">
-              <h2>بيانات المحل والفواتير</h2>
-              <span class="muted">تظهر هذه البيانات تلقائياً في ترويسة الفواتير المطبوعة</span>
+              <h2 data-i18n="set_title">بيانات المحل والفواتير</h2>
+              <span class="muted" data-i18n="set_sub">تظهر هذه البيانات تلقائياً في ترويسة الفواتير المطبوعة</span>
             </div>
             <form id="settingsForm" class="form-grid">
               <div class="form-field span-2">
-                <label for="setShopName">اسم المحل / المؤسسة</label>
+                <label for="setShopName" data-i18n="lbl_shop_name">اسم المحل / المؤسسة</label>
                 <input type="text" id="setShopName" required>
               </div>
               <div class="form-field">
-                <label for="setCommercialReg">رقم السجل التجاري</label>
+                <label for="setCommercialReg" data-i18n="lbl_cr">رقم السجل التجاري</label>
                 <input type="text" id="setCommercialReg">
               </div>
               <div class="form-field">
-                <label for="setTaxNumber">الرقم الضريبي</label>
+                <label for="setTaxNumber" data-i18n="lbl_tax_no">الرقم الضريبي</label>
                 <input type="text" id="setTaxNumber">
               </div>
               <div class="form-field">
-                <label for="setPhone">رقم الهاتف</label>
+                <label for="setPhone" data-i18n="lbl_phone">رقم الهاتف</label>
                 <input type="text" id="setPhone">
               </div>
               <div class="form-field">
-                <label for="setAddress">العنوان</label>
+                <label for="setAddress" data-i18n="lbl_address">العنوان</label>
                 <input type="text" id="setAddress">
               </div>
               <div class="form-field">
-                <label for="setCurrency">رمز العملة</label>
+                <label for="setCurrency" data-i18n="lbl_currency">رمز العملة</label>
                 <input type="text" id="setCurrency" required>
               </div>
               <div class="form-field">
-                <label for="setVatRate">نسبة الضريبة (%)</label>
+                <label for="setVatRate" data-i18n="lbl_vat_rate">نسبة الضريبة (%)</label>
                 <input type="number" id="setVatRate" min="0" max="50" step="0.5" required>
               </div>
               <div class="form-field span-2">
-                <label for="setInvoiceFooter">شروط وملاحظات أسفل الفاتورة</label>
+                <label for="setInvoiceFooter" data-i18n="lbl_inv_footer">شروط وملاحظات أسفل الفاتورة</label>
                 <textarea id="setInvoiceFooter" rows="3"></textarea>
               </div>
               <div class="form-actions span-2">
-                <a class="btn btn-outline" href="/api/database/backup" download="shop-backup.db">تحميل نسخة احتياطية للبيانات (.db)</a>
-                <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+                <a class="btn btn-outline" href="/api/database/backup" download="shop-backup.db" data-i18n="btn_backup_db">تحميل نسخة احتياطية للبيانات (.db)</a>
+                <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">حفظ الإعدادات</button>
               </div>
             </form>
           </article>
@@ -714,68 +715,68 @@
   <div class="modal-backdrop" id="productModal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h3 id="productModalTitle">إضافة صنف جديد</h3>
+        <h3 id="productModalTitle" data-i18n="modal_prod_add">إضافة صنف جديد</h3>
         <button class="icon-btn modal-close" data-close="productModal">&times;</button>
       </div>
       <form id="productForm" class="form-grid">
         <input type="hidden" id="prodId">
         <div class="form-field">
-          <label for="prodSku">الكود / الباركود</label>
-          <input type="text" id="prodSku" placeholder="يُنشأ تلقائياً إن تُرك فارغاً">
+          <label for="prodSku" data-i18n="th_sku">الكود</label>
+          <input type="text" id="prodSku">
         </div>
         <div class="form-field">
-          <label for="prodCategory">القسم</label>
+          <label for="prodCategory" data-i18n="th_dept">القسم</label>
           <select id="prodCategory" required>
-            <option value="BUILDING">مواد البناء</option>
-            <option value="SANITARY">الأدوات الصحية</option>
-            <option value="ELECTRICAL">الأدوات الكهربائية</option>
+            <option value="BUILDING" data-i18n="cat_BUILDING">مواد البناء</option>
+            <option value="SANITARY" data-i18n="cat_SANITARY">الأدوات الصحية</option>
+            <option value="ELECTRICAL" data-i18n="cat_ELECTRICAL">الأدوات الكهربائية</option>
           </select>
         </div>
         <div class="form-field span-2">
-          <label for="prodName">اسم الصنف</label>
-          <input type="text" id="prodName" required placeholder="مثال: أسمنت بورتلاندي 50 كجم">
+          <label for="prodName" data-i18n="th_product">الصنف</label>
+          <input type="text" id="prodName" required>
         </div>
         <div class="form-field">
-          <label for="prodUnit">وحدة البيع</label>
-          <input type="text" id="prodUnit" list="unitSuggestions" required placeholder="كيس، قطعة، متر، لفة...">
+          <label for="prodUnit" data-i18n="th_unit">الوحدة</label>
+          <input type="text" id="prodUnit" list="unitSuggestions" required>
           <datalist id="unitSuggestions">
             <option value="كيس"><option value="قطعة"><option value="سيخ"><option value="حبة">
             <option value="متر"><option value="لفة"><option value="ماسورة"><option value="طقم">
-            <option value="دلو"><option value="جهاز"><option value="علبة"><option value="طن">
+            <option value="دلو"><option value="جهاز"><option value="Bag"><option value="Piece"><option value="Meter">
           </datalist>
         </div>
         <div class="form-field">
-          <label for="prodLocation">موقع الرف / الساحة</label>
-          <input type="text" id="prodLocation" placeholder="مثال: رف E2 أو ساحة A1">
+          <label for="prodLocation" data-i18n="th_address">الموقع / الرف</label>
+          <input type="text" id="prodLocation">
         </div>
         <div class="form-field">
-          <label for="prodCost">سعر التكلفة</label>
+          <label for="prodCost" data-i18n="th_cost">التكلفة</label>
           <input type="number" id="prodCost" min="0" step="0.005" required>
         </div>
         <div class="form-field">
-          <label for="prodSell">سعر البيع</label>
+          <label for="prodSell" data-i18n="th_sell">سعر البيع</label>
           <input type="number" id="prodSell" min="0" step="0.005" required>
         </div>
         <div class="form-field">
-          <label for="prodQty">الكمية الحالية</label>
+          <label for="prodQty" data-i18n="th_qty_avail">الكمية الحالية</label>
           <input type="number" id="prodQty" min="0" step="0.5" required>
         </div>
         <div class="form-field">
-          <label for="prodMinStock">حد التنبيه (الحد الأدنى)</label>
+          <label for="prodMinStock" data-i18n="min_label">الحد الأدنى</label>
           <input type="number" id="prodMinStock" min="0" step="1" value="5" required>
         </div>
         <div class="form-field span-2">
-          <label for="prodSupplier">المورد الرئيسي</label>
-          <input type="text" id="prodSupplier" list="supplierSuggestions" placeholder="اختر أو اكتب اسم المورد">
+          <label for="prodSupplier" data-i18n="th_supplier">المورد</label>
+          <input type="text" id="prodSupplier" list="supplierSuggestions">
           <datalist id="supplierSuggestions"></datalist>
         </div>
         <div class="form-field span-2">
-          <label for="prodNotes">ملاحظات</label>
-          <input type="text" id="prodNotes" placeholder="مواصفات أو ضمان">
+          <label for="prodNotes" data-i18n="th_notes">ملاحظات</label>
+          <input type="text" id="prodNotes">
         </div>
         <div class="form-actions span-2">
-          <button type="button" class="btn btn-ghost" data-close="productModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ الصنف</button>
+          <button type="button" class="btn btn-ghost" data-close="productModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save">حفظ</button>
         </div>
       </form>
     </div>
@@ -785,19 +786,19 @@
   <div class="modal-backdrop" id="adjustModal" hidden>
     <div class="modal modal-sm">
       <div class="modal-header">
-        <h3>تعديل رصيد المخزون</h3>
+        <h3 data-i18n="modal_adjust_title">تعديل رصيد المخزون</h3>
         <button class="icon-btn modal-close" data-close="adjustModal">&times;</button>
       </div>
       <form id="adjustForm" class="form-stack">
         <input type="hidden" id="adjProdId">
         <p class="muted" id="adjProdLabel"></p>
         <div class="form-field">
-          <label for="adjDelta">التعديل (أدخل رقم موجب للإضافة أو سالب للخصم)</label>
-          <input type="number" id="adjDelta" step="0.5" required placeholder="مثال: 20 أو -5">
+          <label for="adjDelta" data-i18n="lbl_adjust_delta">التعديل (أدخل رقم موجب للإضافة أو سالب للخصم)</label>
+          <input type="number" id="adjDelta" step="0.5" required placeholder="20 / -5">
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-ghost" data-close="adjustModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">تطبيق التعديل</button>
+          <button type="button" class="btn btn-ghost" data-close="adjustModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_apply_adjust">تطبيق التعديل</button>
         </div>
       </form>
     </div>
@@ -807,38 +808,38 @@
   <div class="modal-backdrop" id="customerModal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h3 id="customerModalTitle">إضافة عميل / مقاول</h3>
+        <h3 id="customerModalTitle" data-i18n="modal_cust_add">إضافة عميل / مقاول</h3>
         <button class="icon-btn modal-close" data-close="customerModal">&times;</button>
       </div>
       <form id="customerForm" class="form-grid">
         <input type="hidden" id="custId">
         <div class="form-field span-2">
-          <label for="custName">اسم العميل أو المقاول</label>
+          <label for="custName" data-i18n="th_name">الاسم</label>
           <input type="text" id="custName" required>
         </div>
         <div class="form-field">
-          <label for="custType">التصنيف</label>
+          <label for="custType" data-i18n="th_type">التصنيف</label>
           <select id="custType">
-            <option value="INDIVIDUAL">عميل فردي</option>
-            <option value="CONTRACTOR">مقاول</option>
-            <option value="COMPANY">شركة</option>
+            <option value="INDIVIDUAL" data-i18n="cust_INDIVIDUAL">عميل فردي</option>
+            <option value="CONTRACTOR" data-i18n="cust_CONTRACTOR">مقاول</option>
+            <option value="COMPANY" data-i18n="cust_COMPANY">شركة</option>
           </select>
         </div>
         <div class="form-field">
-          <label for="custPhone">رقم الهاتف</label>
+          <label for="custPhone" data-i18n="lbl_phone">رقم الهاتف</label>
           <input type="text" id="custPhone">
         </div>
         <div class="form-field span-2">
-          <label for="custAddress">العنوان / الموقع</label>
+          <label for="custAddress" data-i18n="lbl_address">العنوان</label>
           <input type="text" id="custAddress">
         </div>
         <div class="form-field span-2">
-          <label for="custNotes">ملاحظات</label>
+          <label for="custNotes" data-i18n="th_notes">ملاحظات</label>
           <input type="text" id="custNotes">
         </div>
         <div class="form-actions span-2">
-          <button type="button" class="btn btn-ghost" data-close="customerModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+          <button type="button" class="btn btn-ghost" data-close="customerModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save">حفظ</button>
         </div>
       </form>
     </div>
@@ -848,39 +849,39 @@
   <div class="modal-backdrop" id="supplierModal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h3 id="supplierModalTitle">إضافة مورد جديد</h3>
+        <h3 id="supplierModalTitle" data-i18n="modal_sup_add">إضافة مورد جديد</h3>
         <button class="icon-btn modal-close" data-close="supplierModal">&times;</button>
       </div>
       <form id="supplierForm" class="form-grid">
         <input type="hidden" id="supId">
         <div class="form-field span-2">
-          <label for="supName">اسم المورد / الشركة</label>
+          <label for="supName" data-i18n="th_supplier_name">اسم المورد</label>
           <input type="text" id="supName" required>
         </div>
         <div class="form-field">
-          <label for="supSpecialty">التخصص</label>
+          <label for="supSpecialty" data-i18n="th_specialty">التخصص</label>
           <select id="supSpecialty">
-            <option value="BUILDING">مواد البناء</option>
-            <option value="SANITARY">الأدوات الصحية</option>
-            <option value="ELECTRICAL">الأدوات الكهربائية</option>
-            <option value="ALL">شامل</option>
+            <option value="BUILDING" data-i18n="cat_BUILDING">مواد البناء</option>
+            <option value="SANITARY" data-i18n="cat_SANITARY">الأدوات الصحية</option>
+            <option value="ELECTRICAL" data-i18n="cat_ELECTRICAL">الأدوات الكهربائية</option>
+            <option value="ALL" data-i18n="cat_ALL_SUP">شامل</option>
           </select>
         </div>
         <div class="form-field">
-          <label for="supPhone">رقم الهاتف</label>
+          <label for="supPhone" data-i18n="lbl_phone">رقم الهاتف</label>
           <input type="text" id="supPhone">
         </div>
         <div class="form-field span-2">
-          <label for="supAddress">العنوان</label>
+          <label for="supAddress" data-i18n="lbl_address">العنوان</label>
           <input type="text" id="supAddress">
         </div>
         <div class="form-field span-2">
-          <label for="supNotes">ملاحظات</label>
+          <label for="supNotes" data-i18n="th_notes">ملاحظات</label>
           <input type="text" id="supNotes">
         </div>
         <div class="form-actions span-2">
-          <button type="button" class="btn btn-ghost" data-close="supplierModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ المورد</button>
+          <button type="button" class="btn btn-ghost" data-close="supplierModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save">حفظ</button>
         </div>
       </form>
     </div>
@@ -890,28 +891,28 @@
   <div class="modal-backdrop" id="purchaseModal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h3>توريد بضاعة للمخزون (أمر شراء)</h3>
+        <h3 data-i18n="modal_po_title">توريد بضاعة للمخزون (أمر شراء)</h3>
         <button class="icon-btn modal-close" data-close="purchaseModal">&times;</button>
       </div>
       <form id="purchaseForm" class="form-stack">
         <div class="form-field">
-          <label for="poSupplierSelect">المورد</label>
+          <label for="poSupplierSelect" data-i18n="th_supplier">المورد</label>
           <select id="poSupplierSelect"></select>
         </div>
         <div class="po-add-row">
           <select id="poProductSelect"></select>
-          <input type="number" id="poQtyInput" min="0.5" step="0.5" value="20" placeholder="الكمية">
-          <input type="number" id="poCostInput" min="0" step="0.005" placeholder="سعر التكلفة">
-          <button type="button" class="btn btn-outline" id="poAddItemBtn">إضافة</button>
+          <input type="number" id="poQtyInput" min="0.5" step="0.5" value="20">
+          <input type="number" id="poCostInput" min="0" step="0.005">
+          <button type="button" class="btn btn-outline" id="poAddItemBtn" data-i18n="btn_add">إضافة</button>
         </div>
         <div id="poItemsList" class="po-items-list"></div>
         <div class="form-field">
-          <label for="poNotesInput">ملاحظات التوريد</label>
-          <input type="text" id="poNotesInput" placeholder="رقم فاتورة المورد أو ملاحظات الاستلام...">
+          <label for="poNotesInput" data-i18n="th_notes">ملاحظات</label>
+          <input type="text" id="poNotesInput">
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-ghost" data-close="purchaseModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">تأكيد الاستلام وتحديث المخزون</button>
+          <button type="button" class="btn btn-ghost" data-close="purchaseModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_confirm_po">تأكيد الاستلام وتحديث المخزون</button>
         </div>
       </form>
     </div>
@@ -921,7 +922,7 @@
   <div class="modal-backdrop" id="paymentModal" hidden>
     <div class="modal modal-sm">
       <div class="modal-header">
-        <h3 id="paymentModalTitle">تسديد دفعة</h3>
+        <h3 id="paymentModalTitle" data-i18n="modal_pay_title">تسديد دفعة</h3>
         <button class="icon-btn modal-close" data-close="paymentModal">&times;</button>
       </div>
       <form id="paymentForm" class="form-stack">
@@ -929,12 +930,12 @@
         <input type="hidden" id="payTargetId">
         <p id="paySummaryLabel" class="muted"></p>
         <div class="form-field">
-          <label for="payAmountInput">المبلغ المسدد</label>
+          <label for="payAmountInput" data-i18n="lbl_pay_amount">المبلغ المسدد</label>
           <input type="number" id="payAmountInput" min="0.001" step="0.005" required>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-ghost" data-close="paymentModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">تأكيد التسديد</button>
+          <button type="button" class="btn btn-ghost" data-close="paymentModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_confirm_pay">تأكيد التسديد</button>
         </div>
       </form>
     </div>
@@ -944,9 +945,9 @@
   <div class="modal-backdrop" id="invoicePrintModal" hidden>
     <div class="modal modal-lg">
       <div class="modal-header no-print">
-        <h3>معاينة وطباعة الفاتورة</h3>
+        <h3 data-i18n="modal_inv_preview">معاينة وطباعة الفاتورة</h3>
         <div class="action-group">
-          <button class="btn btn-primary" id="doPrintInvoiceBtn">طباعة الفاتورة (A4)</button>
+          <button class="btn btn-primary" id="doPrintInvoiceBtn" data-i18n="btn_print_a4">طباعة الفاتورة (A4)</button>
           <button class="icon-btn modal-close" data-close="invoicePrintModal">&times;</button>
         </div>
       </div>
@@ -958,29 +959,29 @@
   <div class="modal-backdrop" id="loginModal" hidden>
     <div class="modal modal-sm">
       <div class="modal-header">
-        <h3>تسجيل الدخول / تبديل المستخدم</h3>
+        <h3 data-i18n="modal_login_title">تسجيل الدخول / تبديل المستخدم</h3>
         <button class="icon-btn modal-close" data-close="loginModal">&times;</button>
       </div>
       <form id="loginForm" class="form-stack">
         <div class="form-field">
-          <label for="loginUsername">اسم المستخدم</label>
-          <input type="text" id="loginUsername" required placeholder="مثال: admin أو cashier">
+          <label for="loginUsername" data-i18n="lbl_username">اسم المستخدم</label>
+          <input type="text" id="loginUsername" required placeholder="admin / cashier">
         </div>
         <div class="form-field">
-          <label for="loginPassword">كلمة المرور</label>
+          <label for="loginPassword" data-i18n="lbl_password">كلمة المرور</label>
           <input type="password" id="loginPassword" required placeholder="••••••••">
         </div>
         <div class="muted" style="font-size:0.8rem;background:var(--surface-subtle);padding:10px;border-radius:8px;border:1px solid var(--border)">
-          <strong>حسابات تجريبية جاهزة:</strong><br>
-          المدير العام: <span class="num">admin / admin123</span><br>
-          كاشير: <span class="num">cashier / cashier123</span><br>
-          أمين مخزن: <span class="num">store / store123</span><br>
-          محاسب: <span class="num">accountant / accountant123</span>
+          <strong data-i18n="demo_accounts_title">حسابات تجريبية جاهزة:</strong><br>
+          <span data-i18n="role_ADMIN">مدير عام</span>: <span class="num">admin / admin123</span><br>
+          <span data-i18n="role_CASHIER">كاشير</span>: <span class="num">cashier / cashier123</span><br>
+          <span data-i18n="role_STOREKEEPER">أمين مخزن</span>: <span class="num">store / store123</span><br>
+          <span data-i18n="role_ACCOUNTANT">محاسب</span>: <span class="num">accountant / accountant123</span>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn btn-ghost danger-text" id="logoutBtn" hidden>تسجيل خروج</button>
-          <button type="button" class="btn btn-ghost" data-close="loginModal">إغلاق</button>
-          <button type="submit" class="btn btn-primary">دخول</button>
+          <button type="button" class="btn btn-ghost danger-text" id="logoutBtn" data-i18n="btn_logout" hidden>تسجيل خروج</button>
+          <button type="button" class="btn btn-ghost" data-close="loginModal" data-i18n="btn_close">إغلاق</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_login_submit">دخول</button>
         </div>
       </form>
     </div>
@@ -990,46 +991,46 @@
   <div class="modal-backdrop" id="userModal" hidden>
     <div class="modal">
       <div class="modal-header">
-        <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
+        <h3 id="userModalTitle" data-i18n="modal_user_add">إضافة مستخدم جديد</h3>
         <button class="icon-btn modal-close" data-close="userModal">&times;</button>
       </div>
       <form id="userForm" class="form-grid">
         <input type="hidden" id="usrId">
         <div class="form-field">
-          <label for="usrFullName">الاسم الكامل</label>
+          <label for="usrFullName" data-i18n="th_full_name">الاسم الكامل</label>
           <input type="text" id="usrFullName" required>
         </div>
         <div class="form-field">
-          <label for="usrUsername">اسم الدخول</label>
+          <label for="usrUsername" data-i18n="th_username">اسم الدخول</label>
           <input type="text" id="usrUsername" required>
         </div>
         <div class="form-field">
-          <label for="usrRole">الصلاحية / الدور</label>
+          <label for="usrRole" data-i18n="th_role">الصلاحية</label>
           <select id="usrRole">
-            <option value="ADMIN">مدير عام (كامل الصلاحيات)</option>
-            <option value="CASHIER">كاشير (نقطة البيع والفواتير)</option>
-            <option value="STOREKEEPER">أمين مخزن (المخزون والمشتريات)</option>
-            <option value="ACCOUNTANT">محاسب (التقارير والتحصيل)</option>
+            <option value="ADMIN" data-i18n="role_ADMIN">مدير عام</option>
+            <option value="CASHIER" data-i18n="role_CASHIER">كاشير</option>
+            <option value="STOREKEEPER" data-i18n="role_STOREKEEPER">أمين مخزن</option>
+            <option value="ACCOUNTANT" data-i18n="role_ACCOUNTANT">محاسب</option>
           </select>
         </div>
         <div class="form-field">
-          <label for="usrPhone">رقم الهاتف</label>
+          <label for="usrPhone" data-i18n="lbl_phone">رقم الهاتف</label>
           <input type="text" id="usrPhone">
         </div>
         <div class="form-field">
-          <label for="usrPassword">كلمة المرور <span class="muted" id="usrPasswordHint">(مطلوبة)</span></label>
-          <input type="password" id="usrPassword" placeholder="4 أحرف على الأقل">
+          <label for="usrPassword"><span data-i18n="lbl_password">كلمة المرور</span> <span class="muted" id="usrPasswordHint" data-i18n="pass_required">(مطلوبة)</span></label>
+          <input type="password" id="usrPassword">
         </div>
         <div class="form-field">
-          <label for="usrActive">حالة الحساب</label>
+          <label for="usrActive" data-i18n="lbl_user_active">حالة الحساب</label>
           <select id="usrActive">
-            <option value="true">نشط</option>
-            <option value="false">معطّل</option>
+            <option value="true" data-i18n="opt_active">نشط</option>
+            <option value="false" data-i18n="opt_disabled">معطّل</option>
           </select>
         </div>
         <div class="form-actions span-2">
-          <button type="button" class="btn btn-ghost" data-close="userModal">إلغاء</button>
-          <button type="submit" class="btn btn-primary">حفظ المستخدم</button>
+          <button type="button" class="btn btn-ghost" data-close="userModal" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save">حفظ</button>
         </div>
       </form>
     </div>
@@ -1038,6 +1039,7 @@
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <script src="/i18n.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

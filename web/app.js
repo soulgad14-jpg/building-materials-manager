@@ -1,60 +1,17 @@
 (() => {
   'use strict';
 
-  const CATEGORY_LABELS = {
-    BUILDING: 'مواد البناء',
-    SANITARY: 'الأدوات الصحية',
-    ELECTRICAL: 'الأدوات الكهربائية',
-    ALL: 'شامل'
-  };
+  const t = (key, vars) => (window.I18N ? window.I18N.t(key, vars) : key);
 
-  const PAYMENT_LABELS = {
-    CASH: 'نقدي',
-    CARD: 'بطاقة بنكية',
-    TRANSFER: 'تحويل بنكي',
-    CREDIT: 'آجل / دين'
-  };
-
-  const STATUS_LABELS = {
-    PAID: 'مدفوعة',
-    PARTIAL: 'مدفوعة جزئياً',
-    CREDIT: 'آجل',
-    VOIDED: 'ملغاة / مرتجع'
-  };
-
-  const CUSTOMER_TYPE_LABELS = {
-    INDIVIDUAL: 'عميل فردي',
-    CONTRACTOR: 'مقاول',
-    COMPANY: 'شركة'
-  };
-
-  const ROLE_LABELS = {
-    ADMIN: 'مدير عام',
-    CASHIER: 'كاشير',
-    STOREKEEPER: 'أمين مخزن',
-    ACCOUNTANT: 'محاسب'
-  };
-
-  const MOVEMENT_LABELS = {
-    SALE_OUT: ['مبيعات (منصرف)', 'badge-danger'],
-    PURCHASE_IN: ['توريد (وارد)', 'badge-success'],
-    ADJUST: ['تعديل جرد', 'badge-warning'],
-    RETURN_IN: ['مرتجع فاتورة', 'badge-sanitary']
-  };
-
-  const VIEW_META = {
-    dashboard: ['لوحة التحكم', 'ملخص المبيعات والمخزون للأقسام الثلاثة'],
-    pos: ['نقطة البيع (الكاشير)', 'إصدار الفواتير وخصم المخزون الفوري'],
-    inventory: ['المخزون وحركات المخزن', 'إدارة الأصناف وتتبع الوارد والمنصرف'],
-    invoices: ['الفواتير والتحصيلات', 'مراجعة الفواتير، سجل المدفوعات، والطباعة'],
-    customers: ['العملاء والمقاولون', 'إدارة الحسابات والمبالغ الآجلة'],
-    suppliers: ['الموردون والمشتريات', 'تسجيل فواتير التوريد وتغذية المخزون'],
-    reports: ['التقارير المالية والمبيعات', 'تحليل المبيعات اليومية، الأقسام، المستخدمين، والأرشيف'],
-    users: ['المستخدمون والصلاحيات', 'إدارة الحسابات، الأدوار، وسجل نشاط العمليات'],
-    settings: ['إعدادات المحل', 'تخصيص بيانات المؤسسة والضريبة والنسخ الاحتياطي']
+  const MOVEMENT_CLS = {
+    SALE_OUT: 'badge-danger',
+    PURCHASE_IN: 'badge-success',
+    ADJUST: 'badge-warning',
+    RETURN_IN: 'badge-sanitary'
   };
 
   const state = {
+    activeView: 'dashboard',
     token: localStorage.getItem('shop_auth_token') || '',
     currentUser: null,
     settings: { currency: 'ر.ع.', vatRate: 5 },
@@ -96,9 +53,20 @@
     return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
   }
 
+  function catLabel(cat) {
+    if (cat === 'ALL') return t('cat_ALL_SUP');
+    return t(`cat_${cat}`);
+  }
+
+  function payLabel(method) { return t(`pay_${method}`); }
+  function statusLabel(status) { return t(`status_${status}`); }
+  function custTypeLabel(type) { return t(`cust_${type}`); }
+  function roleLabel(role) { return t(`role_${role}`); }
+  function movLabel(type) { return t(`mov_${type}`); }
+
   function catBadge(cat) {
     const cls = cat === 'SANITARY' ? 'badge-sanitary' : cat === 'ELECTRICAL' ? 'badge-electrical' : 'badge-building';
-    return `<span class="badge ${cls}">${esc(CATEGORY_LABELS[cat] || cat)}</span>`;
+    return `<span class="badge ${cls}">${esc(catLabel(cat))}</span>`;
   }
 
   function statusBadge(status) {
@@ -106,7 +74,7 @@
       : status === 'PARTIAL' ? 'badge-warning'
       : status === 'CREDIT' ? 'badge-danger'
       : 'badge-muted';
-    return `<span class="badge ${cls}">${esc(STATUS_LABELS[status] || status)}</span>`;
+    return `<span class="badge ${cls}">${esc(statusLabel(status))}</span>`;
   }
 
   function toast(msg, type = 'success') {
@@ -125,9 +93,17 @@
     const res = await fetch(url, { ...options, headers });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.error || 'حدث خطأ أثناء الاتصال بالخادم');
+      throw new Error(data.error || t('err_generic'));
     }
     return data;
+  }
+
+  function updateHeaderAndDate() {
+    $('todayDateLabel').textContent = new Date().toLocaleDateString(window.I18N.getLocale(), {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    $('pageTitle').textContent = t(`view_${state.activeView}_title`);
+    $('pageSubtitle').textContent = t(`view_${state.activeView}_sub`);
   }
 
   async function refreshAll() {
@@ -153,14 +129,17 @@
   }
 
   function renderAll() {
+    window.I18N.applyDomTranslations();
+    updateHeaderAndDate();
+
     $('sidebarShopName').textContent = state.settings.shopName || 'مؤسسة البنيان';
     $('cartVatRateLabel').textContent = state.settings.vatRate ?? 5;
 
     if (state.currentUser) {
-      $('currentUserLabel').textContent = `${state.currentUser.fullName} (${ROLE_LABELS[state.currentUser.role] || state.currentUser.role})`;
+      $('currentUserLabel').textContent = `${state.currentUser.fullName} (${roleLabel(state.currentUser.role)})`;
       $('logoutBtn').hidden = false;
     } else {
-      $('currentUserLabel').textContent = 'تسجيل الدخول';
+      $('currentUserLabel').textContent = t('btn_login');
       $('logoutBtn').hidden = true;
     }
 
@@ -185,15 +164,14 @@
   }
 
   function switchView(viewName) {
+    state.activeView = viewName;
     document.querySelectorAll('.nav-item').forEach((b) => {
       b.classList.toggle('active', b.dataset.view === viewName);
     });
     document.querySelectorAll('.view').forEach((s) => {
       s.classList.toggle('active', s.id === `view-${viewName}`);
     });
-    const [title, sub] = VIEW_META[viewName] || ['لوحة التحكم', ''];
-    $('pageTitle').textContent = title;
-    $('pageSubtitle').textContent = sub;
+    updateHeaderAndDate();
     $('sidebar').classList.remove('open');
   }
 
@@ -205,33 +183,33 @@
     const d = state.dashboard;
     $('dashboardKpis').innerHTML = `
       <div class="kpi-card">
-        <span class="kpi-label">مبيعات اليوم</span>
+        <span class="kpi-label">${esc(t('kpi_today_sales'))}</span>
         <span class="kpi-value num">${fmtMoney(d.todaySales)}</span>
-        <span class="kpi-foot">${d.todayInvoicesCount || 0} فاتورة اليوم</span>
+        <span class="kpi-foot">${esc(t('kpi_today_count', { n: d.todayInvoicesCount || 0 }))}</span>
       </div>
       <div class="kpi-card success">
-        <span class="kpi-label">إجمالي الإيرادات</span>
+        <span class="kpi-label">${esc(t('kpi_total_rev'))}</span>
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
-        <span class="kpi-foot">صافي ربح تقديري: <span class="num">${fmtMoney(d.estimatedProfit)}</span></span>
+        <span class="kpi-foot">${esc(t('kpi_est_profit'))} <span class="num">${fmtMoney(d.estimatedProfit)}</span></span>
       </div>
       <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}">
-        <span class="kpi-label">المبالغ الآجلة (الذمم)</span>
+        <span class="kpi-label">${esc(t('kpi_receivables'))}</span>
         <span class="kpi-value num">${fmtMoney(d.totalReceivables)}</span>
-        <span class="kpi-foot">مستحقات غير محصلة من العملاء</span>
+        <span class="kpi-foot">${esc(t('kpi_receivables_sub'))}</span>
       </div>
       <div class="kpi-card ${d.lowStockCount > 0 ? 'danger' : ''}">
-        <span class="kpi-label">تنبيهات المخزون المنخفض</span>
+        <span class="kpi-label">${esc(t('kpi_low_stock'))}</span>
         <span class="kpi-value num">${d.lowStockCount || 0}</span>
-        <span class="kpi-foot">من أصل ${d.totalProducts || 0} صنف مسجل</span>
+        <span class="kpi-foot">${esc(t('kpi_of_total_items', { n: d.totalProducts || 0 }))}</span>
       </div>
     `;
 
     const rev = d.revenueByCategory || {};
     const maxRev = Math.max(1, rev.BUILDING || 0, rev.SANITARY || 0, rev.ELECTRICAL || 0);
     const cats = [
-      { key: 'BUILDING', label: 'مواد البناء', cls: 'building' },
-      { key: 'SANITARY', label: 'الأدوات الصحية', cls: 'sanitary' },
-      { key: 'ELECTRICAL', label: 'الأدوات الكهربائية', cls: 'electrical' }
+      { key: 'BUILDING', cls: 'building' },
+      { key: 'SANITARY', cls: 'sanitary' },
+      { key: 'ELECTRICAL', cls: 'electrical' }
     ];
     $('categoryBars').innerHTML = cats.map((c) => {
       const amount = rev[c.key] || 0;
@@ -239,7 +217,7 @@
       return `
         <div class="bar-item">
           <div class="bar-meta">
-            <span>${c.label}</span>
+            <span>${esc(catLabel(c.key))}</span>
             <span class="num">${fmtMoney(amount)}</span>
           </div>
           <div class="bar-track">
@@ -251,29 +229,29 @@
 
     const low = d.lowStock || [];
     $('lowStockList').innerHTML = low.length === 0
-      ? '<div class="empty-state">جميع الأصناف ضمن المستويات الآمنة للمخزون</div>'
+      ? `<div class="empty-state">${esc(t('low_stock_safe'))}</div>`
       : low.map((p) => `
         <div class="alert-row">
           <div class="alert-info">
             <span class="alert-title">${esc(p.name)}</span>
-            <span class="alert-sub">${esc(p.sku)} · المتبقي: <strong>${fmtQty(p.quantity)} ${esc(p.unit)}</strong> (الحد الأدنى: ${fmtQty(p.minStock)})</span>
+            <span class="alert-sub">${esc(p.sku)} · ${esc(t('remaining_label'))} <strong>${fmtQty(p.quantity)} ${esc(p.unit)}</strong> (${esc(t('min_label'))} ${fmtQty(p.minStock)})</span>
           </div>
-          <button class="btn btn-sm btn-outline" data-quick-restock="${esc(p.id)}">توريد سريع</button>
+          <button class="btn btn-sm btn-outline" data-quick-restock="${esc(p.id)}">${esc(t('btn_quick_restock'))}</button>
         </div>
       `).join('');
 
     const recent = d.recentInvoices || [];
     $('recentInvoicesBody').innerHTML = recent.length === 0
-      ? '<tr><td colspan="7" class="empty-state">لا توجد فواتير مسجلة بعد</td></tr>'
+      ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_invoices'))}</td></tr>`
       : recent.map((inv) => `
         <tr>
           <td><strong class="num">${esc(inv.invoiceNumber)}</strong></td>
           <td class="num muted">${esc(inv.createdAt)}</td>
           <td>${esc(inv.customerName)}</td>
-          <td>${esc(PAYMENT_LABELS[inv.paymentMethod] || inv.paymentMethod)}</td>
+          <td>${esc(payLabel(inv.paymentMethod))}</td>
           <td class="num"><strong>${fmtMoney(inv.total)}</strong></td>
           <td>${statusBadge(inv.status)}</td>
-          <td><button class="btn btn-sm btn-outline" data-view-invoice="${esc(inv.id)}">عرض وطباعة</button></td>
+          <td><button class="btn btn-sm btn-outline" data-view-invoice="${esc(inv.id)}">${esc(t('btn_view_print'))}</button></td>
         </tr>
       `).join('');
   }
@@ -288,7 +266,7 @@
     });
 
     $('posProductsGrid').innerHTML = list.length === 0
-      ? '<div class="empty-state">لا توجد أصناف مطابقة للبحث</div>'
+      ? `<div class="empty-state">${esc(t('pos_no_match'))}</div>`
       : list.map((p) => `
         <button type="button" class="pos-item-card" data-add-cart="${esc(p.id)}" ${p.quantity <= 0 ? 'disabled' : ''}>
           <div class="pos-item-top">
@@ -298,7 +276,7 @@
           <div class="pos-item-name">${esc(p.name)}</div>
           <div class="pos-item-foot">
             <span class="pos-price num">${fmtMoney(p.sellPrice)}</span>
-            <span class="pos-stock">${p.quantity <= 0 ? 'نفد' : `${fmtQty(p.quantity)} ${esc(p.unit)}`}</span>
+            <span class="pos-stock">${p.quantity <= 0 ? esc(t('stock_out')) : `${fmtQty(p.quantity)} ${esc(p.unit)}`}</span>
           </div>
         </button>
       `).join('');
@@ -307,9 +285,9 @@
   function renderPosCustomers() {
     const sel = $('posCustomerSelect');
     const prev = sel.value;
-    sel.innerHTML = `<option value="">عميل نقدي مباشر</option>` + state.customers.map((c) => {
-      const bal = c.balance > 0 ? ` — آجل: ${fmtMoney(c.balance)}` : '';
-      return `<option value="${esc(c.id)}">${esc(c.name)} (${esc(CUSTOMER_TYPE_LABELS[c.type] || c.type)})${esc(bal)}</option>`;
+    sel.innerHTML = `<option value="">${esc(t('pos_walkin'))}</option>` + state.customers.map((c) => {
+      const bal = c.balance > 0 ? ` — ${t('th_credit')}: ${fmtMoney(c.balance)}` : '';
+      return `<option value="${esc(c.id)}">${esc(c.name)} (${esc(custTypeLabel(c.type))})${esc(bal)}</option>`;
     }).join('');
     if (prev) sel.value = prev;
   }
@@ -320,7 +298,7 @@
     const existing = state.cart.find((c) => c.productId === productId);
     if (existing) {
       if (existing.quantity + 1 > p.quantity) {
-        toast(`الكمية القصوى المتوفرة هي ${fmtQty(p.quantity)} ${p.unit}`, 'error');
+        toast(t('err_max_stock', { q: fmtQty(p.quantity), u: p.unit }), 'error');
         return;
       }
       existing.quantity = Math.round((existing.quantity + 1) * 1000) / 1000;
@@ -336,7 +314,7 @@
   function renderCart() {
     const box = $('posCartItems');
     if (state.cart.length === 0) {
-      box.innerHTML = '<div class="empty-state">اختر الأصناف من القائمة لإضافتها إلى الفاتورة</div>';
+      box.innerHTML = `<div class="empty-state">${esc(t('pos_cart_empty'))}</div>`;
     } else {
       box.innerHTML = state.cart.map((item, idx) => `
         <div class="cart-line">
@@ -347,7 +325,7 @@
               <button type="button" class="qty-btn" data-cart-dec="${idx}">-</button>
               <input type="number" class="qty-input" data-cart-qty="${idx}" min="0.1" step="0.5" max="${item.maxStock}" value="${item.quantity}">
               <button type="button" class="qty-btn" data-cart-inc="${idx}">+</button>
-              <button type="button" class="btn btn-sm btn-ghost danger-text" data-cart-del="${idx}">حذف</button>
+              <button type="button" class="btn btn-sm btn-ghost danger-text" data-cart-del="${idx}">${esc(t('act_delete'))}</button>
             </div>
           </div>
           <div class="num"><strong>${fmtMoney(item.quantity * item.unitPrice)}</strong></div>
@@ -372,7 +350,7 @@
 
   async function checkoutPos() {
     if (state.cart.length === 0) {
-      toast('أضف صنفاً واحداً على الأقل لإصدار الفاتورة', 'error');
+      toast(t('err_empty_cart'), 'error');
       return;
     }
     const subtotal = state.cart.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);
@@ -400,7 +378,7 @@
       $('posPaidAmountInput').value = 0;
       $('posNotesInput').value = '';
       await refreshAll();
-      toast(`تم إصدار الفاتورة ${created.invoiceNumber} بنجاح`);
+      toast(t('msg_inv_created', { n: created.invoiceNumber }));
       openInvoicePreview(created);
     } catch (err) {
       toast(err.message, 'error');
@@ -422,13 +400,13 @@
     });
 
     $('inventoryTableBody').innerHTML = list.length === 0
-      ? '<tr><td colspan="9" class="empty-state">لا توجد أصناف مطابقة</td></tr>'
+      ? `<tr><td colspan="9" class="empty-state">${esc(t('empty_products'))}</td></tr>`
       : list.map((p) => {
         const stockBadge = p.quantity <= 0
-          ? '<span class="badge badge-danger">نفد</span>'
+          ? `<span class="badge badge-danger">${esc(t('stock_out'))}</span>`
           : p.quantity <= p.minStock
-          ? '<span class="badge badge-warning">منخفض</span>'
-          : '<span class="badge badge-success">متوفر</span>';
+          ? `<span class="badge badge-warning">${esc(t('stock_low'))}</span>`
+          : `<span class="badge badge-success">${esc(t('stock_in'))}</span>`;
         return `
           <tr>
             <td class="num"><strong>${esc(p.sku)}</strong></td>
@@ -440,13 +418,13 @@
             <td>${esc(p.unit)}</td>
             <td class="num muted">${fmtMoney(p.costPrice)}</td>
             <td class="num"><strong>${fmtMoney(p.sellPrice)}</strong></td>
-            <td class="num"><strong>${fmtQty(p.quantity)}</strong> <span class="muted">/ أدنى ${fmtQty(p.minStock)}</span></td>
+            <td class="num"><strong>${fmtQty(p.quantity)}</strong> <span class="muted">/ ${esc(t('min_label'))} ${fmtQty(p.minStock)}</span></td>
             <td>${stockBadge}</td>
             <td>
               <div class="row-actions">
-                <button class="btn btn-sm btn-outline" data-adjust-prod="${esc(p.id)}">+/- رصيد</button>
-                <button class="btn btn-sm btn-ghost" data-edit-prod="${esc(p.id)}">تعديل</button>
-                <button class="btn btn-sm btn-ghost danger-text" data-del-prod="${esc(p.id)}">حذف</button>
+                <button class="btn btn-sm btn-outline" data-adjust-prod="${esc(p.id)}">${esc(t('act_adjust'))}</button>
+                <button class="btn btn-sm btn-ghost" data-edit-prod="${esc(p.id)}">${esc(t('act_edit'))}</button>
+                <button class="btn btn-sm btn-ghost danger-text" data-del-prod="${esc(p.id)}">${esc(t('act_delete'))}</button>
               </div>
             </td>
           </tr>
@@ -460,15 +438,15 @@
 
   function renderStockMovements() {
     $('stockMovementsBody').innerHTML = state.stockMovements.length === 0
-      ? '<tr><td colspan="8" class="empty-state">لا توجد حركات مخزن مسجلة بعد</td></tr>'
+      ? `<tr><td colspan="8" class="empty-state">${esc(t('empty_movements'))}</td></tr>`
       : state.stockMovements.map((m) => {
-        const [label, cls] = MOVEMENT_LABELS[m.movementType] || [m.movementType, 'badge-muted'];
+        const cls = MOVEMENT_CLS[m.movementType] || 'badge-muted';
         const sign = m.quantityChange > 0 ? '+' : '';
         return `
           <tr>
             <td class="num muted">${esc(m.createdAt)}</td>
             <td><strong>${esc(m.productName)}</strong></td>
-            <td><span class="badge ${cls}">${esc(label)}</span></td>
+            <td><span class="badge ${cls}">${esc(movLabel(m.movementType))}</span></td>
             <td class="num ${m.quantityChange < 0 ? 'danger-text' : ''}"><strong>${sign}${fmtQty(m.quantityChange)}</strong></td>
             <td class="num">${fmtQty(m.quantityAfter)}</td>
             <td class="num muted">${esc(m.referenceId || '—')}</td>
@@ -480,7 +458,7 @@
   }
 
   function openProductModal(product = null) {
-    $('productModalTitle').textContent = product ? 'تعديل بيانات الصنف' : 'إضافة صنف جديد';
+    $('productModalTitle').textContent = product ? t('modal_prod_edit') : t('modal_prod_add');
     $('prodId').value = product ? product.id : '';
     $('prodSku').value = product ? product.sku : '';
     $('prodCategory').value = product ? product.category : 'BUILDING';
@@ -508,25 +486,25 @@
     });
 
     $('invoicesTableBody').innerHTML = list.length === 0
-      ? '<tr><td colspan="10" class="empty-state">لا توجد فواتير مطابقة</td></tr>'
+      ? `<tr><td colspan="10" class="empty-state">${esc(t('empty_invoices'))}</td></tr>`
       : list.map((inv) => `
         <tr>
           <td class="num"><strong>${esc(inv.invoiceNumber)}</strong></td>
           <td class="num muted">${esc(inv.createdAt)}</td>
           <td>${esc(inv.customerName)}</td>
           <td class="muted">${esc(inv.createdBy || '—')}</td>
-          <td>${esc(PAYMENT_LABELS[inv.paymentMethod] || inv.paymentMethod)}</td>
+          <td>${esc(payLabel(inv.paymentMethod))}</td>
           <td class="num"><strong>${fmtMoney(inv.total)}</strong></td>
           <td class="num">${fmtMoney(inv.paidAmount)}</td>
           <td class="num ${inv.remainingAmount > 0 ? 'danger-text' : 'muted'}">${fmtMoney(inv.remainingAmount)}</td>
           <td>${statusBadge(inv.status)}</td>
           <td>
             <div class="row-actions">
-              <button class="btn btn-sm btn-outline" data-view-invoice="${esc(inv.id)}">طباعة</button>
+              <button class="btn btn-sm btn-outline" data-view-invoice="${esc(inv.id)}">${esc(t('act_print'))}</button>
               ${inv.remainingAmount > 0 && inv.status !== 'VOIDED'
-                ? `<button class="btn btn-sm btn-primary" data-pay-invoice="${esc(inv.id)}">تحصيل</button>` : ''}
+                ? `<button class="btn btn-sm btn-primary" data-pay-invoice="${esc(inv.id)}">${esc(t('act_collect'))}</button>` : ''}
               ${inv.status !== 'VOIDED'
-                ? `<button class="btn btn-sm btn-ghost danger-text" data-void-invoice="${esc(inv.id)}">إلغاء</button>` : ''}
+                ? `<button class="btn btn-sm btn-ghost danger-text" data-void-invoice="${esc(inv.id)}">${esc(t('act_void'))}</button>` : ''}
             </div>
           </td>
         </tr>
@@ -535,14 +513,14 @@
 
   function renderPayments() {
     $('paymentsTableBody').innerHTML = state.payments.length === 0
-      ? '<tr><td colspan="7" class="empty-state">لا توجد تحصيلات مسجلة بعد</td></tr>'
+      ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_payments'))}</td></tr>`
       : state.payments.map((p) => `
         <tr>
           <td class="num muted">${esc(p.createdAt)}</td>
           <td class="num"><strong>${esc(p.invoiceNumber)}</strong></td>
           <td>${esc(p.customerName)}</td>
           <td class="num"><strong>${fmtMoney(p.amount)}</strong></td>
-          <td>${esc(PAYMENT_LABELS[p.paymentMethod] || p.paymentMethod)}</td>
+          <td>${esc(payLabel(p.paymentMethod))}</td>
           <td>${esc(p.receivedBy || '—')}</td>
           <td class="muted">${esc(p.notes || '—')}</td>
         </tr>
@@ -555,7 +533,7 @@
       <tr>
         <td class="num">${idx + 1}</td>
         <td>${esc(it.productName)} <span style="color:#66707a;font-size:0.8em">(${esc(it.sku)})</span></td>
-        <td>${esc(CATEGORY_LABELS[it.category] || it.category)}</td>
+        <td>${esc(catLabel(it.category))}</td>
         <td class="num">${fmtQty(it.quantity)} ${esc(it.unit)}</td>
         <td class="num">${fmtMoney(it.unitPrice)}</td>
         <td class="num"><strong>${fmtMoney(it.lineTotal)}</strong></td>
@@ -566,40 +544,47 @@
       <div class="inv-head">
         <div>
           <h2 class="inv-shop-title">${esc(s.shopName)}</h2>
-          <div>السجل التجاري: <span class="num">${esc(s.commercialReg || '—')}</span> · الرقم الضريبي: <span class="num">${esc(s.taxNumber || '—')}</span></div>
-          <div>${esc(s.address || '')} · هاتف: <span class="num">${esc(s.phone || '')}</span></div>
+          <div>${esc(t('lbl_cr'))}: <span class="num">${esc(s.commercialReg || '—')}</span> · ${esc(t('lbl_tax_no'))}: <span class="num">${esc(s.taxNumber || '—')}</span></div>
+          <div>${esc(s.address || '')} · ${esc(t('th_phone'))}: <span class="num">${esc(s.phone || '')}</span></div>
         </div>
         <div class="inv-meta-box">
-          <div><strong>فاتورة ضريبية مبسطة</strong></div>
-          <div>رقم الفاتورة: <strong class="num">${esc(inv.invoiceNumber)}</strong></div>
-          <div>التاريخ: <span class="num">${esc(inv.createdAt)}</span></div>
-          <div>البائع: ${esc(inv.createdBy || 'المدير العام')}</div>
+          <div><strong>${esc(t('inv_tax_heading'))}</strong></div>
+          <div>${esc(t('th_inv_no'))}: <strong class="num">${esc(inv.invoiceNumber)}</strong></div>
+          <div>${esc(t('th_date'))}: <span class="num">${esc(inv.createdAt)}</span></div>
+          <div>${esc(t('th_cashier'))}: ${esc(inv.createdBy || '—')}</div>
         </div>
       </div>
 
       <div class="inv-customer-strip">
-        <div><strong>العميل:</strong> ${esc(inv.customerName)}</div>
-        <div><strong>الهاتف:</strong> <span class="num">${esc(inv.customerPhone || '—')}</span></div>
-        <div><strong>طريقة الدفع:</strong> ${esc(PAYMENT_LABELS[inv.paymentMethod] || inv.paymentMethod)}</div>
+        <div><strong>${esc(t('th_customer'))}:</strong> ${esc(inv.customerName)}</div>
+        <div><strong>${esc(t('th_phone'))}:</strong> <span class="num">${esc(inv.customerPhone || '—')}</span></div>
+        <div><strong>${esc(t('th_pay_method'))}:</strong> ${esc(payLabel(inv.paymentMethod))}</div>
       </div>
 
       <table class="inv-table">
         <thead>
-          <tr><th>#</th><th>الصنف</th><th>القسم</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr>
+          <tr>
+            <th>#</th>
+            <th>${esc(t('th_product'))}</th>
+            <th>${esc(t('th_dept'))}</th>
+            <th>${esc(t('th_qty_avail'))}</th>
+            <th>${esc(t('th_sell'))}</th>
+            <th>${esc(t('th_total'))}</th>
+          </tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
 
       <div class="inv-totals">
-        <div class="inv-totals-row"><span>المجموع الفرعي:</span><span class="num">${fmtMoney(inv.subtotal)}</span></div>
-        ${inv.discount > 0 ? `<div class="inv-totals-row"><span>الخصم:</span><span class="num">-${fmtMoney(inv.discount)}</span></div>` : ''}
-        <div class="inv-totals-row"><span>ضريبة القيمة المضافة (${inv.taxRate}%):</span><span class="num">${fmtMoney(inv.taxAmount)}</span></div>
-        <div class="inv-totals-row inv-totals-grand"><span>الإجمالي النهائي:</span><span class="num">${fmtMoney(inv.total)}</span></div>
-        <div class="inv-totals-row"><span>المدفوع:</span><span class="num">${fmtMoney(inv.paidAmount)}</span></div>
-        ${inv.remainingAmount > 0 ? `<div class="inv-totals-row" style="color:#b82d25;font-weight:700"><span>المتبقي (آجل):</span><span class="num">${fmtMoney(inv.remainingAmount)}</span></div>` : ''}
+        <div class="inv-totals-row"><span>${esc(t('pos_subtotal'))}:</span><span class="num">${fmtMoney(inv.subtotal)}</span></div>
+        ${inv.discount > 0 ? `<div class="inv-totals-row"><span>${esc(t('pos_discount'))}:</span><span class="num">-${fmtMoney(inv.discount)}</span></div>` : ''}
+        <div class="inv-totals-row"><span>${esc(t('pos_vat'))} (${inv.taxRate}%):</span><span class="num">${fmtMoney(inv.taxAmount)}</span></div>
+        <div class="inv-totals-row inv-totals-grand"><span>${esc(t('inv_final_total'))}</span><span class="num">${fmtMoney(inv.total)}</span></div>
+        <div class="inv-totals-row"><span>${esc(t('th_paid'))}:</span><span class="num">${fmtMoney(inv.paidAmount)}</span></div>
+        ${inv.remainingAmount > 0 ? `<div class="inv-totals-row" style="color:#b82d25;font-weight:700"><span>${esc(t('inv_remaining_credit'))}</span><span class="num">${fmtMoney(inv.remainingAmount)}</span></div>` : ''}
       </div>
 
-      ${inv.notes ? `<div style="margin-top:14px;font-size:0.88rem"><strong>ملاحظات:</strong> ${esc(inv.notes)}</div>` : ''}
+      ${inv.notes ? `<div style="margin-top:14px;font-size:0.88rem"><strong>${esc(t('th_notes'))}:</strong> ${esc(inv.notes)}</div>` : ''}
       <div class="inv-footer">${esc(s.invoiceFooter || '')}</div>
     `;
     openModal('invoicePrintModal');
@@ -618,20 +603,20 @@
     });
 
     $('customersTableBody').innerHTML = list.length === 0
-      ? '<tr><td colspan="7" class="empty-state">لا يوجد عملاء مطابقون</td></tr>'
+      ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_customers'))}</td></tr>`
       : list.map((c) => `
         <tr>
           <td><strong>${esc(c.name)}</strong>${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}</td>
-          <td><span class="badge badge-muted">${esc(CUSTOMER_TYPE_LABELS[c.type] || c.type)}</span></td>
+          <td><span class="badge badge-muted">${esc(custTypeLabel(c.type))}</span></td>
           <td class="num">${esc(c.phone || '—')}</td>
           <td>${esc(c.address || '—')}</td>
           <td class="num">${fmtMoney(c.totalPurchases)}</td>
           <td class="num ${c.balance > 0 ? 'danger-text' : ''}"><strong>${fmtMoney(c.balance)}</strong></td>
           <td>
             <div class="row-actions">
-              ${c.balance > 0 ? `<button class="btn btn-sm btn-primary" data-pay-cust="${esc(c.id)}">تسديد دفعة</button>` : ''}
-              <button class="btn btn-sm btn-ghost" data-edit-cust="${esc(c.id)}">تعديل</button>
-              <button class="btn btn-sm btn-ghost danger-text" data-del-cust="${esc(c.id)}">حذف</button>
+              ${c.balance > 0 ? `<button class="btn btn-sm btn-primary" data-pay-cust="${esc(c.id)}">${esc(t('act_pay_debt'))}</button>` : ''}
+              <button class="btn btn-sm btn-ghost" data-edit-cust="${esc(c.id)}">${esc(t('act_edit'))}</button>
+              <button class="btn btn-sm btn-ghost danger-text" data-del-cust="${esc(c.id)}">${esc(t('act_delete'))}</button>
             </div>
           </td>
         </tr>
@@ -641,7 +626,7 @@
   // --- Suppliers & Purchases ---
   function renderSuppliersAndPurchases() {
     $('purchasesTableBody').innerHTML = state.purchases.length === 0
-      ? '<tr><td colspan="6" class="empty-state">لا توجد أوامر توريد مسجلة بعد</td></tr>'
+      ? `<tr><td colspan="6" class="empty-state">${esc(t('empty_purchases'))}</td></tr>`
       : state.purchases.map((po) => {
         const summary = (po.items || []).map((it) => `${it.productName} (${fmtQty(it.quantity)} ${it.unit})`).join('، ');
         return `
@@ -657,7 +642,7 @@
       }).join('');
 
     $('suppliersTableBody').innerHTML = state.suppliers.length === 0
-      ? '<tr><td colspan="6" class="empty-state">لا يوجد موردون مسجلون</td></tr>'
+      ? `<tr><td colspan="6" class="empty-state">${esc(t('empty_suppliers'))}</td></tr>`
       : state.suppliers.map((s) => `
         <tr>
           <td><strong>${esc(s.name)}</strong></td>
@@ -667,8 +652,8 @@
           <td class="muted">${esc(s.notes || '—')}</td>
           <td>
             <div class="row-actions">
-              <button class="btn btn-sm btn-ghost" data-edit-sup="${esc(s.id)}">تعديل</button>
-              <button class="btn btn-sm btn-ghost danger-text" data-del-sup="${esc(s.id)}">حذف</button>
+              <button class="btn btn-sm btn-ghost" data-edit-sup="${esc(s.id)}">${esc(t('act_edit'))}</button>
+              <button class="btn btn-sm btn-ghost danger-text" data-del-sup="${esc(s.id)}">${esc(t('act_delete'))}</button>
             </div>
           </td>
         </tr>
@@ -677,7 +662,7 @@
 
   function openPurchaseModal(preselectProductId = null) {
     state.poDraftItems = [];
-    $('poSupplierSelect').innerHTML = '<option value="">مورد عام</option>' + state.suppliers
+    $('poSupplierSelect').innerHTML = `<option value="">${esc(t('th_supplier'))}</option>` + state.suppliers
       .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
     $('poProductSelect').innerHTML = state.products
       .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.sku)})</option>`).join('');
@@ -704,13 +689,13 @@
   function renderPoDraftItems() {
     const box = $('poItemsList');
     if (state.poDraftItems.length === 0) {
-      box.innerHTML = '<div class="muted" style="text-align:center;padding:8px">أضف الأصناف المراد توريدها للمخزون</div>';
+      box.innerHTML = `<div class="muted" style="text-align:center;padding:8px">${esc(t('po_add_hint'))}</div>`;
       return;
     }
     box.innerHTML = state.poDraftItems.map((it, idx) => `
       <div class="po-item-row">
         <span><strong>${esc(it.productName)}</strong> — ${fmtQty(it.quantity)} ${esc(it.unit)} × ${fmtMoney(it.unitPrice)}</span>
-        <button type="button" class="btn btn-sm btn-ghost danger-text" data-po-del="${idx}">حذف</button>
+        <button type="button" class="btn btn-sm btn-ghost danger-text" data-po-del="${idx}">${esc(t('act_delete'))}</button>
       </div>
     `).join('');
   }
@@ -720,24 +705,24 @@
     const d = state.dashboard;
     $('reportKpis').innerHTML = `
       <div class="kpi-card">
-        <span class="kpi-label">إجمالي المبيعات</span>
+        <span class="kpi-label">${esc(t('kpi_total_sales'))}</span>
         <span class="kpi-value num">${fmtMoney(d.totalRevenue)}</span>
-        <span class="kpi-foot">${d.activeInvoicesCount || 0} فاتورة نشطة</span>
+        <span class="kpi-foot">${esc(t('kpi_active_invs', { n: d.activeInvoicesCount || 0 }))}</span>
       </div>
       <div class="kpi-card success">
-        <span class="kpi-label">الربح التقديري</span>
+        <span class="kpi-label">${esc(t('kpi_est_profit_title'))}</span>
         <span class="kpi-value num">${fmtMoney(d.estimatedProfit)}</span>
-        <span class="kpi-foot">بعد خصم تكلفة البضاعة</span>
+        <span class="kpi-foot">${esc(t('kpi_after_cost'))}</span>
       </div>
       <div class="kpi-card">
-        <span class="kpi-label">قيمة المخزون بالتكلفة</span>
+        <span class="kpi-label">${esc(t('kpi_inv_cost_val'))}</span>
         <span class="kpi-value num">${fmtMoney(d.inventoryCostValue)}</span>
-        <span class="kpi-foot">بسعر البيع: <span class="num">${fmtMoney(d.inventoryRetailValue)}</span></span>
+        <span class="kpi-foot">${esc(t('kpi_retail_val'))} <span class="num">${fmtMoney(d.inventoryRetailValue)}</span></span>
       </div>
       <div class="kpi-card ${d.totalReceivables > 0 ? 'warn' : ''}">
-        <span class="kpi-label">الذمم المدينة (الآجل)</span>
+        <span class="kpi-label">${esc(t('kpi_credit_due'))}</span>
         <span class="kpi-value num">${fmtMoney(d.totalReceivables)}</span>
-        <span class="kpi-foot">مبالغ قيد التحصيل</span>
+        <span class="kpi-foot">${esc(t('kpi_pending_collect'))}</span>
       </div>
     `;
 
@@ -755,13 +740,13 @@
 
     const pay = d.paymentTotals || {};
     const maxPay = Math.max(1, ...Object.values(pay));
-    $('paymentBars').innerHTML = Object.keys(PAYMENT_LABELS).map((k) => {
+    $('paymentBars').innerHTML = ['CASH', 'CARD', 'TRANSFER', 'CREDIT'].map((k) => {
       const amt = pay[k] || 0;
       const pct = Math.round((amt / maxPay) * 100);
       return `
         <div class="bar-item">
           <div class="bar-meta">
-            <span>${PAYMENT_LABELS[k]}</span>
+            <span>${esc(payLabel(k))}</span>
             <span class="num">${fmtMoney(amt)}</span>
           </div>
           <div class="bar-track">
@@ -773,7 +758,7 @@
 
     const daily = d.dailySales || [];
     $('dailySalesBody').innerHTML = daily.length === 0
-      ? '<tr><td colspan="5" class="empty-state">لا توجد مبيعات في هذه الفترة</td></tr>'
+      ? `<tr><td colspan="5" class="empty-state">${esc(t('empty_daily'))}</td></tr>`
       : daily.map((r) => `
         <tr>
           <td class="num"><strong>${esc(r.date)}</strong></td>
@@ -786,7 +771,7 @@
 
     const cashiers = d.cashierSales || [];
     $('cashierSalesBody').innerHTML = cashiers.length === 0
-      ? '<tr><td colspan="4" class="empty-state">لا توجد بيانات</td></tr>'
+      ? `<tr><td colspan="4" class="empty-state">${esc(t('empty_data'))}</td></tr>`
       : cashiers.map((c) => `
         <tr>
           <td><strong>${esc(c.cashier)}</strong></td>
@@ -798,7 +783,7 @@
 
     const top = d.topProducts || [];
     $('topProductsBody').innerHTML = top.length === 0
-      ? '<tr><td colspan="4" class="empty-state">لا توجد بيانات مبيعات بعد</td></tr>'
+      ? `<tr><td colspan="4" class="empty-state">${esc(t('empty_data'))}</td></tr>`
       : top.map((p) => `
         <tr>
           <td><strong>${esc(p.productName)}</strong></td>
@@ -810,17 +795,17 @@
 
     const saved = d.savedReports || [];
     $('savedReportsBody').innerHTML = saved.length === 0
-      ? '<tr><td colspan="8" class="empty-state">لم يتم حفظ تقارير في الأرشيف بعد — اضغط "حفظ التقرير بالأرشيف"</td></tr>'
+      ? `<tr><td colspan="8" class="empty-state">${esc(t('empty_saved_reps'))}</td></tr>`
       : saved.map((r) => `
         <tr>
           <td><strong>${esc(r.title)}</strong></td>
-          <td class="num muted">${r.fromDate || 'البداية'} ← ${r.toDate || 'الآن'}</td>
+          <td class="num muted">${r.fromDate || esc(t('period_start'))} → ${r.toDate || esc(t('period_now'))}</td>
           <td class="num">${r.invoiceCount}</td>
           <td class="num"><strong>${fmtMoney(r.totalRevenue)}</strong></td>
           <td class="num">${fmtMoney(r.estimatedProfit)}</td>
           <td>${esc(r.createdBy)}</td>
           <td class="num muted">${esc(r.createdAt)}</td>
-          <td><button class="btn btn-sm btn-ghost danger-text" data-del-saved-rep="${esc(r.id)}">حذف</button></td>
+          <td><button class="btn btn-sm btn-ghost danger-text" data-del-saved-rep="${esc(r.id)}">${esc(t('act_delete'))}</button></td>
         </tr>
       `).join('');
   }
@@ -828,26 +813,26 @@
   // --- Users & Activity Logs ---
   function renderUsersAndLogs() {
     $('usersTableBody').innerHTML = state.users.length === 0
-      ? '<tr><td colspan="7" class="empty-state">لا يوجد مستخدمون</td></tr>'
+      ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_users'))}</td></tr>`
       : state.users.map((u) => `
         <tr>
           <td><strong>${esc(u.fullName)}</strong></td>
           <td class="num">${esc(u.username)}</td>
-          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-building' : u.role === 'STOREKEEPER' ? 'badge-sanitary' : 'badge-electrical'}">${esc(ROLE_LABELS[u.role] || u.role)}</span></td>
+          <td><span class="badge ${u.role === 'ADMIN' ? 'badge-building' : u.role === 'STOREKEEPER' ? 'badge-sanitary' : 'badge-electrical'}">${esc(roleLabel(u.role))}</span></td>
           <td class="num">${esc(u.phone || '—')}</td>
-          <td>${u.active ? '<span class="badge badge-success">نشط</span>' : '<span class="badge badge-danger">معطّل</span>'}</td>
-          <td class="num muted">${esc(u.lastLogin || 'لم يسجل بعد')}</td>
+          <td>${u.active ? `<span class="badge badge-success">${esc(t('opt_active'))}</span>` : `<span class="badge badge-danger">${esc(t('opt_disabled'))}</span>`}</td>
+          <td class="num muted">${esc(u.lastLogin || t('never_logged_in'))}</td>
           <td>
             <div class="row-actions">
-              <button class="btn btn-sm btn-ghost" data-edit-user="${esc(u.id)}">تعديل</button>
-              <button class="btn btn-sm btn-ghost danger-text" data-del-user="${esc(u.id)}">حذف</button>
+              <button class="btn btn-sm btn-ghost" data-edit-user="${esc(u.id)}">${esc(t('act_edit'))}</button>
+              <button class="btn btn-sm btn-ghost danger-text" data-del-user="${esc(u.id)}">${esc(t('act_delete'))}</button>
             </div>
           </td>
         </tr>
       `).join('');
 
     $('activityLogsBody').innerHTML = state.activityLogs.length === 0
-      ? '<tr><td colspan="5" class="empty-state">لا توجد سجلات نشاط بعد</td></tr>'
+      ? `<tr><td colspan="5" class="empty-state">${esc(t('empty_logs'))}</td></tr>`
       : state.activityLogs.map((l) => `
         <tr>
           <td class="num muted">${esc(l.createdAt)}</td>
@@ -873,8 +858,11 @@
 
   // --- Events ---
   function bindEvents() {
-    $('todayDateLabel').textContent = new Date().toLocaleDateString('ar-OM', {
-      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    const langSelect = $('langSelect');
+    langSelect.value = window.I18N.getLang();
+    langSelect.addEventListener('change', () => {
+      window.I18N.setLang(langSelect.value);
+      renderAll();
     });
 
     const savedTheme = localStorage.getItem('shop_theme');
@@ -908,7 +896,7 @@
         $('loginPassword').value = '';
         closeModal('loginModal');
         await refreshAll();
-        toast(`مرحباً ${res.user.fullName}`);
+        toast(t('msg_welcome', { n: res.user.fullName }));
       } catch (err) {
         toast(err.message, 'error');
       }
@@ -920,7 +908,7 @@
       localStorage.removeItem('shop_auth_token');
       closeModal('loginModal');
       await refreshAll();
-      toast('تم تسجيل الخروج');
+      toast(t('msg_logged_out'));
     });
 
     document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -938,7 +926,6 @@
       bg.addEventListener('click', (e) => { if (e.target === bg) bg.hidden = true; });
     });
 
-    // Sub-tabs
     $('invSubTabs').addEventListener('click', (e) => {
       const chip = e.target.closest('[data-sub]');
       if (!chip) return;
@@ -993,7 +980,7 @@
         if (state.cart[idx].quantity + 1 <= state.cart[idx].maxStock) {
           state.cart[idx].quantity += 1;
           renderCart();
-        } else toast('تجاوزت الكمية المتوفرة في المخزون', 'error');
+        } else toast(t('err_over_stock'), 'error');
       } else if (del) {
         state.cart.splice(Number(del.dataset.cartDel), 1);
         renderCart();
@@ -1037,10 +1024,10 @@
       try {
         if (id) {
           await api(`/api/products/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          toast('تم تحديث بيانات الصنف');
+          toast(t('msg_prod_updated'));
         } else {
           await api('/api/products', { method: 'POST', body: JSON.stringify(payload) });
-          toast('تمت إضافة الصنف للمخزون');
+          toast(t('msg_prod_added'));
         }
         closeModal('productModal');
         await refreshAll();
@@ -1055,17 +1042,17 @@
           body: JSON.stringify({ id: $('adjProdId').value, delta: parseFloat($('adjDelta').value) || 0 })
         });
         closeModal('adjustModal');
-        toast('تم تعديل رصيد المخزون وتسجيل الحركة');
+        toast(t('msg_stock_adjusted'));
         await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Reports filter & archive save
+    // Reports
     $('applyReportFilterBtn').addEventListener('click', async () => {
       state.reportFrom = $('repFromDate').value;
       state.reportTo = $('repToDate').value;
       await refreshAll();
-      toast('تم تحديث التقرير حسب الفترة المحددة');
+      toast(t('msg_filter_applied'));
     });
     $('resetReportFilterBtn').addEventListener('click', async () => {
       $('repFromDate').value = '';
@@ -1075,26 +1062,26 @@
       await refreshAll();
     });
     $('saveReportBtn').addEventListener('click', async () => {
-      const title = prompt('أدخل عنواناً للتقرير المحفوظ في الأرشيف:', `تقرير مبيعات ${new Date().toISOString().slice(0, 10)}`);
+      const title = prompt(t('prompt_rep_title'), `Report ${new Date().toISOString().slice(0, 10)}`);
       if (title === null) return;
       try {
         await api('/api/reports/save', {
           method: 'POST',
           body: JSON.stringify({ title, from: state.reportFrom, to: state.reportTo })
         });
-        toast('تم حفظ التقرير في أرشيف قاعدة البيانات');
+        toast(t('msg_rep_saved'));
         await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Users add/edit
+    // Users
     $('addUserBtn').addEventListener('click', () => {
-      $('userModalTitle').textContent = 'إضافة مستخدم جديد';
+      $('userModalTitle').textContent = t('modal_user_add');
       $('userForm').reset();
       $('usrId').value = '';
       $('usrUsername').disabled = false;
       $('usrPassword').required = true;
-      $('usrPasswordHint').textContent = '(مطلوبة)';
+      $('usrPasswordHint').textContent = t('pass_required');
       openModal('userModal');
     });
     $('userForm').addEventListener('submit', async (e) => {
@@ -1111,17 +1098,17 @@
       try {
         if (id) {
           await api(`/api/users/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-          toast('تم تحديث بيانات المستخدم');
+          toast(t('msg_user_updated'));
         } else {
           await api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
-          toast('تمت إضافة المستخدم بنجاح');
+          toast(t('msg_user_added'));
         }
         closeModal('userModal');
         await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
 
-    // Global delegated actions
+    // Delegated actions
     document.body.addEventListener('click', async (e) => {
       const quickRestock = e.target.closest('[data-quick-restock]');
       if (quickRestock) { openPurchaseModal(quickRestock.dataset.quickRestock); return; }
@@ -1137,10 +1124,10 @@
       if (payInv) {
         const inv = state.invoices.find((x) => x.id === payInv.dataset.payInvoice);
         if (!inv) return;
-        $('paymentModalTitle').textContent = `تحصيل فاتورة ${inv.invoiceNumber}`;
+        $('paymentModalTitle').textContent = `${t('act_collect')} ${inv.invoiceNumber}`;
         $('payTargetType').value = 'invoice';
         $('payTargetId').value = inv.id;
-        $('paySummaryLabel').textContent = `العميل: ${inv.customerName} — المتبقي: ${fmtMoney(inv.remainingAmount)}`;
+        $('paySummaryLabel').textContent = `${inv.customerName} — ${t('th_remaining')}: ${fmtMoney(inv.remainingAmount)}`;
         $('payAmountInput').value = inv.remainingAmount;
         openModal('paymentModal');
         return;
@@ -1148,10 +1135,10 @@
 
       const voidInv = e.target.closest('[data-void-invoice]');
       if (voidInv) {
-        if (!confirm('هل تريد إلغاء هذه الفاتورة وإعادة الأصناف إلى المخزون؟')) return;
+        if (!confirm(t('cfm_void_inv'))) return;
         try {
           await api(`/api/invoices/${voidInv.dataset.voidInvoice}/void`, { method: 'POST' });
-          toast('تم إلغاء الفاتورة وإرجاع الكميات للمخزون');
+          toast(t('msg_inv_voided'));
           await refreshAll();
         } catch (err) { toast(err.message, 'error'); }
         return;
@@ -1169,7 +1156,7 @@
         const p = state.products.find((x) => x.id === adjProd.dataset.adjustProd);
         if (!p) return;
         $('adjProdId').value = p.id;
-        $('adjProdLabel').textContent = `${p.name} — الرصيد الحالي: ${fmtQty(p.quantity)} ${p.unit}`;
+        $('adjProdLabel').textContent = `${p.name} — ${fmtQty(p.quantity)} ${p.unit}`;
         $('adjDelta').value = '';
         openModal('adjustModal');
         return;
@@ -1177,10 +1164,10 @@
 
       const delProd = e.target.closest('[data-del-prod]');
       if (delProd) {
-        if (!confirm('تأكيد حذف هذا الصنف من المخزون؟')) return;
+        if (!confirm(t('cfm_del_prod'))) return;
         try {
           await api(`/api/products/${delProd.dataset.delProd}`, { method: 'DELETE' });
-          toast('تم حذف الصنف');
+          toast(t('msg_prod_deleted'));
           await refreshAll();
         } catch (err) { toast(err.message, 'error'); }
         return;
@@ -1190,10 +1177,10 @@
       if (payCust) {
         const c = state.customers.find((x) => x.id === payCust.dataset.payCust);
         if (!c) return;
-        $('paymentModalTitle').textContent = `تسديد دفعة — ${c.name}`;
+        $('paymentModalTitle').textContent = `${t('act_pay_debt')} — ${c.name}`;
         $('payTargetType').value = 'customer';
         $('payTargetId').value = c.id;
-        $('paySummaryLabel').textContent = `الرصيد الآجل الحالي: ${fmtMoney(c.balance)}`;
+        $('paySummaryLabel').textContent = `${t('th_credit_bal')}: ${fmtMoney(c.balance)}`;
         $('payAmountInput').value = c.balance;
         openModal('paymentModal');
         return;
@@ -1203,7 +1190,7 @@
       if (editCust) {
         const c = state.customers.find((x) => x.id === editCust.dataset.editCust);
         if (!c) return;
-        $('customerModalTitle').textContent = 'تعديل بيانات العميل';
+        $('customerModalTitle').textContent = t('modal_cust_edit');
         $('custId').value = c.id; $('custName').value = c.name; $('custType').value = c.type;
         $('custPhone').value = c.phone; $('custAddress').value = c.address; $('custNotes').value = c.notes;
         openModal('customerModal');
@@ -1212,8 +1199,8 @@
 
       const delCust = e.target.closest('[data-del-cust]');
       if (delCust) {
-        if (!confirm('تأكيد حذف العميل؟')) return;
-        try { await api(`/api/customers/${delCust.dataset.delCust}`, { method: 'DELETE' }); toast('تم حذف العميل'); await refreshAll(); }
+        if (!confirm(t('cfm_del_cust'))) return;
+        try { await api(`/api/customers/${delCust.dataset.delCust}`, { method: 'DELETE' }); toast(t('msg_cust_deleted')); await refreshAll(); }
         catch (err) { toast(err.message, 'error'); }
         return;
       }
@@ -1222,7 +1209,7 @@
       if (editSup) {
         const s = state.suppliers.find((x) => x.id === editSup.dataset.editSup);
         if (!s) return;
-        $('supplierModalTitle').textContent = 'تعديل بيانات المورد';
+        $('supplierModalTitle').textContent = t('modal_sup_edit');
         $('supId').value = s.id; $('supName').value = s.name; $('supSpecialty').value = s.specialty;
         $('supPhone').value = s.phone; $('supAddress').value = s.address; $('supNotes').value = s.notes;
         openModal('supplierModal');
@@ -1231,8 +1218,8 @@
 
       const delSup = e.target.closest('[data-del-sup]');
       if (delSup) {
-        if (!confirm('تأكيد حذف المورد؟')) return;
-        try { await api(`/api/suppliers/${delSup.dataset.delSup}`, { method: 'DELETE' }); toast('تم حذف المورد'); await refreshAll(); }
+        if (!confirm(t('cfm_del_sup'))) return;
+        try { await api(`/api/suppliers/${delSup.dataset.delSup}`, { method: 'DELETE' }); toast(t('msg_sup_deleted')); await refreshAll(); }
         catch (err) { toast(err.message, 'error'); }
         return;
       }
@@ -1241,7 +1228,7 @@
       if (editUsr) {
         const u = state.users.find((x) => x.id === editUsr.dataset.editUser);
         if (!u) return;
-        $('userModalTitle').textContent = 'تعديل بيانات المستخدم';
+        $('userModalTitle').textContent = t('modal_user_edit');
         $('usrId').value = u.id;
         $('usrFullName').value = u.fullName;
         $('usrUsername').value = u.username;
@@ -1251,23 +1238,23 @@
         $('usrActive').value = String(u.active);
         $('usrPassword').value = '';
         $('usrPassword').required = false;
-        $('usrPasswordHint').textContent = '(اتركها فارغة لعدم التغيير)';
+        $('usrPasswordHint').textContent = t('pass_optional');
         openModal('userModal');
         return;
       }
 
       const delUsr = e.target.closest('[data-del-user]');
       if (delUsr) {
-        if (!confirm('تأكيد حذف حساب المستخدم؟')) return;
-        try { await api(`/api/users/${delUsr.dataset.delUser}`, { method: 'DELETE' }); toast('تم حذف المستخدم'); await refreshAll(); }
+        if (!confirm(t('cfm_del_user'))) return;
+        try { await api(`/api/users/${delUsr.dataset.delUser}`, { method: 'DELETE' }); toast(t('msg_user_deleted')); await refreshAll(); }
         catch (err) { toast(err.message, 'error'); }
         return;
       }
 
       const delRep = e.target.closest('[data-del-saved-rep]');
       if (delRep) {
-        if (!confirm('حذف هذا التقرير من الأرشيف؟')) return;
-        try { await api(`/api/reports/saved/${delRep.dataset.delSavedRep}`, { method: 'DELETE' }); toast('تم حذف التقرير'); await refreshAll(); }
+        if (!confirm(t('cfm_del_rep'))) return;
+        try { await api(`/api/reports/saved/${delRep.dataset.delSavedRep}`, { method: 'DELETE' }); toast(t('msg_rep_deleted')); await refreshAll(); }
         catch (err) { toast(err.message, 'error'); }
         return;
       }
@@ -1284,7 +1271,7 @@
     $('customersSearchInput').addEventListener('input', renderCustomers);
     $('customersTypeFilter').addEventListener('change', renderCustomers);
     $('addCustomerBtn').addEventListener('click', () => {
-      $('customerModalTitle').textContent = 'إضافة عميل / مقاول';
+      $('customerModalTitle').textContent = t('modal_cust_add');
       $('customerForm').reset(); $('custId').value = ''; openModal('customerModal');
     });
     $('customerForm').addEventListener('submit', async (e) => {
@@ -1295,8 +1282,8 @@
         phone: $('custPhone').value.trim(), address: $('custAddress').value.trim(), notes: $('custNotes').value.trim()
       };
       try {
-        if (id) { await api(`/api/customers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast('تم تحديث بيانات العميل'); }
-        else { await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) }); toast('تمت إضافة العميل بنجاح'); }
+        if (id) { await api(`/api/customers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast(t('msg_cust_updated')); }
+        else { await api('/api/customers', { method: 'POST', body: JSON.stringify(payload) }); toast(t('msg_cust_added')); }
         closeModal('customerModal'); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
@@ -1309,7 +1296,7 @@
       const url = type === 'invoice' ? '/api/invoices/pay' : '/api/customers/pay';
       try {
         await api(url, { method: 'POST', body: JSON.stringify({ id, amount }) });
-        closeModal('paymentModal'); toast('تم تسجيل الدفعة بنجاح'); await refreshAll();
+        closeModal('paymentModal'); toast(t('msg_pay_recorded')); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
 
@@ -1322,7 +1309,7 @@
       $('suppliersPanel').hidden = sub !== 'suppliers';
     });
     $('addSupplierBtn').addEventListener('click', () => {
-      $('supplierModalTitle').textContent = 'إضافة مورد جديد';
+      $('supplierModalTitle').textContent = t('modal_sup_add');
       $('supplierForm').reset(); $('supId').value = ''; openModal('supplierModal');
     });
     $('supplierForm').addEventListener('submit', async (e) => {
@@ -1333,8 +1320,8 @@
         phone: $('supPhone').value.trim(), address: $('supAddress').value.trim(), notes: $('supNotes').value.trim()
       };
       try {
-        if (id) { await api(`/api/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast('تم تحديث بيانات المورد'); }
-        else { await api('/api/suppliers', { method: 'POST', body: JSON.stringify(payload) }); toast('تمت إضافة المورد'); }
+        if (id) { await api(`/api/suppliers/${id}`, { method: 'PUT', body: JSON.stringify(payload) }); toast(t('msg_sup_updated')); }
+        else { await api('/api/suppliers', { method: 'POST', body: JSON.stringify(payload) }); toast(t('msg_sup_added')); }
         closeModal('supplierModal'); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
@@ -1355,13 +1342,13 @@
     });
     $('purchaseForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (state.poDraftItems.length === 0) { toast('أضف صنفاً واحداً على الأقل لأمر التوريد', 'error'); return; }
+      if (state.poDraftItems.length === 0) { toast(t('err_empty_po'), 'error'); return; }
       try {
         const po = await api('/api/purchases', {
           method: 'POST',
           body: JSON.stringify({ supplierId: $('poSupplierSelect').value, notes: $('poNotesInput').value.trim(), items: state.poDraftItems })
         });
-        closeModal('purchaseModal'); toast(`تم استلام أمر الشراء ${po.poNumber} وتحديث المخزون`); await refreshAll();
+        closeModal('purchaseModal'); toast(t('msg_po_created', { n: po.poNumber })); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
 
@@ -1377,14 +1364,15 @@
             vatRate: parseFloat($('setVatRate').value) || 0, invoiceFooter: $('setInvoiceFooter').value.trim()
           })
         });
-        toast('تم حفظ إعدادات المحل'); await refreshAll();
+        toast(t('msg_settings_saved')); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });
   }
 
+  window.I18N.applyDomTranslations();
   bindEvents();
   refreshAll().catch((err) => {
     console.error(err);
-    toast(err.message || 'تعذر تحميل البيانات من الخادم', 'error');
+    toast(err.message || t('err_generic'), 'error');
   });
 })();
