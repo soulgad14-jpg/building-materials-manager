@@ -353,7 +353,20 @@
       cfm_del_sup: 'تأكيد حذف المورد؟',
       cfm_del_user: 'تأكيد حذف حساب المستخدم؟',
       cfm_del_rep: 'حذف هذا التقرير من الأرشيف؟',
-      prompt_rep_title: 'أدخل عنواناً للتقرير المحفوظ في الأرشيف:'
+      prompt_rep_title: 'أدخل عنواناً للتقرير المحفوظ في الأرشيف:',
+      default_rep_title: 'تقرير مبيعات {d}',
+      lbl_shelf_loc: 'موقع الرف / الساحة',
+      lbl_min_stock: 'حد التنبيه (الحد الأدنى)',
+      ph_sku_auto: 'يُنشأ تلقائياً إن تُرك فارغاً',
+      ph_qty: 'الكمية',
+      ph_unit_cost: 'سعر التكلفة',
+      opt_general_supplier: 'مورد عام',
+      th_qty: 'الكمية',
+      th_unit_price: 'سعر الوحدة',
+      unit_default: 'قطعة',
+      list_sep: '، ',
+      default_shop_name: 'مؤسسة البنيان لمواد البناء والأدوات الصحية والكهربائية',
+      default_inv_footer: 'البضاعة المباعة ترد أو تستبدل خلال 7 أيام بحالتها الأصلية مع أصل الفاتورة. شكراً لتعاملكم معنا.'
     },
 
     en: {
@@ -695,7 +708,20 @@
       cfm_del_sup: 'Delete this supplier?',
       cfm_del_user: 'Delete this user account?',
       cfm_del_rep: 'Delete this archived report?',
-      prompt_rep_title: 'Enter a title for this archived report:'
+      prompt_rep_title: 'Enter a title for this archived report:',
+      default_rep_title: 'Sales Report {d}',
+      lbl_shelf_loc: 'Shelf / Yard Location',
+      lbl_min_stock: 'Min Stock Alert',
+      ph_sku_auto: 'Auto-generated if left blank',
+      ph_qty: 'Qty',
+      ph_unit_cost: 'Unit Cost',
+      opt_general_supplier: 'General Supplier',
+      th_qty: 'Qty',
+      th_unit_price: 'Unit Price',
+      unit_default: 'Piece',
+      list_sep: ', ',
+      default_shop_name: 'Al-Bunyan Building, Sanitary & Electrical',
+      default_inv_footer: 'Sold items can be returned or exchanged within 7 days in original condition with the original invoice. Thank you for your business.'
     },
 
     hi: {
@@ -1037,9 +1063,170 @@
       cfm_del_sup: 'क्या आप इस आपूर्तिकर्ता को हटाना चाहते हैं?',
       cfm_del_user: 'क्या आप इस उपयोगकर्ता खाते को हटाना चाहते हैं?',
       cfm_del_rep: 'क्या आप इस सहेजी गई रिपोर्ट को हटाना चाहते हैं?',
-      prompt_rep_title: 'सहेजी गई रिपोर्ट के लिए शीर्षक दर्ज करें:'
+      prompt_rep_title: 'सहेजी गई रिपोर्ट के लिए शीर्षक दर्ज करें:',
+      default_rep_title: 'बिक्री रिपोर्ट {d}',
+      lbl_shelf_loc: 'शेल्फ / यार्ड स्थान',
+      lbl_min_stock: 'न्यूनतम स्टॉक अलर्ट',
+      ph_sku_auto: 'खाली छोड़ने पर स्वतः बनेगा',
+      ph_qty: 'मात्रा',
+      ph_unit_cost: 'लागत मूल्य',
+      opt_general_supplier: 'सामान्य आपूर्तिकर्ता',
+      th_qty: 'मात्रा',
+      th_unit_price: 'इकाई मूल्य',
+      unit_default: 'पीस',
+      list_sep: ', ',
+      default_shop_name: 'अल-बुनयान निर्माण, सैनिटरी एवं इलेक्ट्रिकल',
+      default_inv_footer: 'बेचा गया सामान मूल रसीद के साथ 7 दिनों के भीतर मूल स्थिति में वापस या बदला जा सकता है। धन्यवाद।'
     }
   };
+
+  const UNIT_MAP = {
+    'كيس': { en: 'Bag', hi: 'बैग' },
+    'قطعة': { en: 'Piece', hi: 'पीस' },
+    'سيخ': { en: 'Bar', hi: 'सरिया' },
+    'حبة': { en: 'Block', hi: 'नग' },
+    'متر': { en: 'Meter', hi: 'मीटर' },
+    'لفة': { en: 'Roll', hi: 'रोल' },
+    'ماسورة': { en: 'Pipe', hi: 'पाइप' },
+    'طقم': { en: 'Set', hi: 'सेट' },
+    'دلو': { en: 'Bucket', hi: 'बाल्टी' },
+    'جهاز': { en: 'Unit', hi: 'यूनिट' },
+    'علبة': { en: 'Box', hi: 'डिब्बा' },
+    'طن': { en: 'Ton', hi: 'टन' }
+  };
+
+  const ACTION_MAP = {
+    INIT: { ar: 'تهيئة النظام', en: 'System Init', hi: 'सिस्टम प्रारंभ' },
+    LOGIN: { ar: 'تسجيل دخول', en: 'Sign In', hi: 'लॉगिन' },
+    CREATE_USER: { ar: 'إضافة مستخدم', en: 'Create User', hi: 'उपयोगकर्ता जोड़ें' },
+    UPDATE_USER: { ar: 'تحديث مستخدم', en: 'Update User', hi: 'उपयोगकर्ता अपडेट' },
+    DELETE_USER: { ar: 'حذف مستخدم', en: 'Delete User', hi: 'उपयोगकर्ता हटाएं' },
+    ADD_PRODUCT: { ar: 'إضافة صنف', en: 'Add Product', hi: 'आइटम जोड़ें' },
+    UPDATE_PRODUCT: { ar: 'تعديل صنف', en: 'Update Product', hi: 'आइटम अपडेट' },
+    ADJUST_STOCK: { ar: 'تعديل مخزن', en: 'Stock Adjust', hi: 'स्टॉक समायोजन' },
+    DELETE_PRODUCT: { ar: 'حذف صنف', en: 'Delete Product', hi: 'आइटम हटाएं' },
+    ADD_CUSTOMER: { ar: 'إضافة عميل', en: 'Add Customer', hi: 'ग्राहक जोड़ें' },
+    CUSTOMER_PAYMENT: { ar: 'سداد عميل', en: 'Customer Payment', hi: 'ग्राहक भुगतान' },
+    CREATE_INVOICE: { ar: 'إصدار فاتورة', en: 'Issue Invoice', hi: 'बिल जारी' },
+    INVOICE_PAYMENT: { ar: 'تحصيل فاتورة', en: 'Invoice Payment', hi: 'बिल वसूली' },
+    VOID_INVOICE: { ar: 'إلغاء فاتورة', en: 'Void Invoice', hi: 'बिल रद्द' },
+    CREATE_PURCHASE: { ar: 'توريد مشتريات', en: 'Purchase Order', hi: 'खरीद ऑर्डर' },
+    UPDATE_SETTINGS: { ar: 'تحديث الإعدادات', en: 'Update Settings', hi: 'सेटिंग्स अपडेट' },
+    SAVE_REPORT: { ar: 'حفظ تقرير', en: 'Save Report', hi: 'रिपोर्ट सहेजें' }
+  };
+
+  const ENTITY_MAP = {
+    SYSTEM: { ar: 'النظام', en: 'System', hi: 'सिस्टम' },
+    USER: { ar: 'المستخدمون', en: 'Users', hi: 'उपयोगकर्ता' },
+    PRODUCT: { ar: 'المخزون', en: 'Inventory', hi: 'स्टॉक' },
+    CUSTOMER: { ar: 'العملاء', en: 'Customers', hi: 'ग्राहक' },
+    INVOICE: { ar: 'الفواتير', en: 'Invoices', hi: 'बिल' },
+    PURCHASE: { ar: 'المشتريات', en: 'Purchases', hi: 'खरीद' },
+    REPORT: { ar: 'التقارير', en: 'Reports', hi: 'रिपोर्ट' },
+    SETTINGS: { ar: 'الإعدادات', en: 'Settings', hi: 'सेटिंग्स' }
+  };
+
+  // Seeded default catalog & system labels so switching language adapts 100% of default content cleanly
+  const SEED_TEXT_MAP = {
+    'مؤسسة البنيان لمواد البناء والأدوات الصحية والكهربائية': {
+      en: 'Al-Bunyan Building, Sanitary & Electrical',
+      hi: 'अल-बुनयान निर्माण, सैनिटरी एवं इलेक्ट्रिकल'
+    },
+    'البضاعة المباعة ترد أو تستبدل خلال 7 أيام بحالتها الأصلية مع أصل الفاتورة. شكراً لتعاملكم معنا.': {
+      en: 'Sold items can be returned or exchanged within 7 days in original condition with the original invoice. Thank you.',
+      hi: 'बेचा गया सामान मूल रसीद के साथ 7 दिनों के भीतर मूल स्थिति में वापस या बदला जा सकता है। धन्यवाद।'
+    },
+    'المنطقة الصناعية — سلطنة عُمان': { en: 'Industrial Area — Sultanate of Oman', hi: 'औद्योगिक क्षेत्र — ओमान' },
+    'عميل نقدي': { en: 'Walk-in Cash Customer', hi: 'सीधा नकद ग्राहक' },
+    'مورد عام': { en: 'General Supplier', hi: 'सामान्य आपूर्तिकर्ता' },
+    'المدير العام': { en: 'General Manager', hi: 'महाप्रबंधक (Admin)' },
+    'أحمد السالمي (كاشير)': { en: 'Ahmed Al-Salmi (Cashier)', hi: 'अहमद अल-सालमी (कैशियर)' },
+    'خالد البلوشي (أمين المخزن)': { en: 'Khalid Al-Balushi (Storekeeper)', hi: 'खालिद अल-बलूशी (स्टोरकीपर)' },
+    'سارة الحارثي (محاسب)': { en: 'Sara Al-Harthi (Accountant)', hi: 'सारा अल-हारथी (लेखाकार)' },
+
+    // Seeded products
+    'أسمنت بورتلاندي عادي 50 كجم': { en: 'Ordinary Portland Cement 50 kg', hi: 'साधारण पोर्टलैंड सीमेंट 50 किग्रा' },
+    'حديد تسليح 12 ملم (طول 12 متر)': { en: 'Deformed Steel Rebar 12mm (12m)', hi: 'सरिया (स्टील रीबार) 12 मिमी (12 मीटर)' },
+    'طابوق أسمنتي مجوف 20 سم': { en: 'Hollow Cement Block 20cm', hi: 'खोखला सीमेंट ब्लॉक 20 सेमी' },
+    'دهان جوتن فينوماستيك أبيض 18 لتر': { en: 'Jotun Fenomastic White Paint 18L', hi: 'जोटुन फेनोमास्टिक सफेद पेंट 18 लीटर' },
+    'لاصق بلاط سيراميك مقاوم للماء 20 كجم': { en: 'Waterproof Ceramic Tile Adhesive 20kg', hi: 'वाटरप्रूफ सिरेमिक टाइल एडहेसिव 20 किग्रा' },
+    'عازل مائي بيتومين للأسطح 20 لتر': { en: 'Bitumen Roof Waterproofing 20L', hi: 'छत के लिए बिटुमेन वाटरप्रूफिंग 20 लीटर' },
+    'أنبوب PVC ضغط عالي 4 بوصة (6 متر)': { en: 'High-Pressure PVC Pipe 4" (6m)', hi: 'हाई-प्रेशर PVC पाइप 4 इंच (6 मीटर)' },
+    'أنبوب PPR حراري أخضر 1 بوصة (4 متر)': { en: 'Green Thermal PPR Pipe 1" (4m)', hi: 'हरा थर्मल PPR पाइप 1 इंच (4 मीटर)' },
+    'خلاط مغسلة كروم إيطالي': { en: 'Italian Chrome Basin Mixer Tap', hi: 'इटालियन क्रोम बेसिन मिक्सर नल' },
+    'سخان مياه كهربائي أريستون 50 لتر': { en: 'Ariston Electric Water Heater 50L', hi: 'अरिस्टन इलेक्ट्रिक वाटर हीटर 50 लीटर' },
+    'طقم كرسي إفرنجي سيراميك قطعة واحدة': { en: 'One-Piece Ceramic WC Toilet Set', hi: 'वन-पीस सिरेमिक वेस्टर्न टॉयलेट सेट' },
+    'شطاف حمام ستانلس ستيل 304 مع هوز': { en: 'Stainless Steel 304 Bidet Sprayer Set', hi: 'स्टेनलेस स्टील 304 शत्ताफ स्प्रेयर सेट' },
+    'كابل كهربائي نحاسي 4 ملم (لفة 90 متر)': { en: 'Copper Electrical Cable 4mm (90m Roll)', hi: 'कॉपर इलेक्ट्रिकल केबल 4 मिमी (90 मीटर रोल)' },
+    'كابل كهربائي نحاسي 2.5 ملم (لفة 90 متر)': { en: 'Copper Electrical Cable 2.5mm (90m Roll)', hi: 'कॉपर इलेक्ट्रिकल केबल 2.5 मिमी (90 मीटर रोल)' },
+    'قاطع كهربائي فرعي شنايدر 32 أمبير': { en: 'Schneider MCB Circuit Breaker 32A', hi: 'श्नाइडर MCB सर्किट ब्रेकर 32A' },
+    'لوحة توزيع كهربائية 12 خط معدنية': { en: 'Metal 12-Way Distribution Board', hi: 'मेटल 12-वे डिस्ट्रीब्यूशन बोर्ड' },
+    'سبوت لايت LED سقف 18 واط إضاءة نهارية': { en: 'Ceiling LED Spotlight 18W Daylight', hi: 'सीलिंग LED स्पॉटलाइट 18W डेलाइट' },
+    'مقبس كهربائي ثلاثي 13 أمبير مع USB': { en: '13A Switched Socket with USB', hi: '13A स्विच सॉकेट USB सहित' },
+
+    // Seeded suppliers & customers
+    'شركة عُمان للأسمنت ومواد البناء': { en: 'Oman Cement & Building Materials Co.', hi: 'ओमान सीमेंट एवं निर्माण सामग्री कंपनी' },
+    'مؤسسة الخليج للأدوات الصحية': { en: 'Gulf Sanitary Ware Trading', hi: 'गल्फ सैनिटरी वेयर ट्रेडिंग' },
+    'شركة كابلات عُمان والأنظمة الكهربائية': { en: 'Oman Cables & Electrical Systems', hi: 'ओमान केबल्स एवं इलेक्ट्रिकल सिस्टम्स' },
+    'مقاولات النهضة الحديثة': { en: 'Al-Nahda Modern Contracting', hi: 'अल-नहदा मॉडर्न कॉन्ट्रैक्टिंग' },
+    'سالم بن حمد المعمري': { en: 'Salim Hamad Al-Maamari', hi: 'सालिम हमद अल-मामारी' },
+    'شركة الإعمار للمشاريع الهندسية': { en: 'Al-Emaar Engineering Projects Co.', hi: 'अल-इमार इंजीनियरिंग प्रोजेक्ट्स कंपनी' },
+
+    // Seeded notes & locations
+    'رسيل الصناعية': { en: 'Rusayl Industrial Estate', hi: 'रुसैल इंडस्ट्रियल एस्टेट' },
+    'المعبيلة الصناعية': { en: 'Mabela Industrial Area', hi: 'माबेला औद्योगिक क्षेत्र' },
+    'صحار الصناعية': { en: 'Sohar Industrial Estate', hi: 'सोहर औद्योगिक क्षेत्र' },
+    'عبري — الحي التجاري': { en: 'Ibri — Commercial District', hi: 'इब्री — कमर्शियल डिस्ट्रिक्ट' },
+    'المرتفعة': { en: 'Al-Murtafa', hi: 'अल-मुर्तफा' },
+    'صحار': { en: 'Sohar', hi: 'सोहर' },
+    'توريد أسبوعي للمخزن': { en: 'Weekly warehouse restock', hi: 'साप्ताहिक गोदाम स्टॉक आवक' },
+    'تسليم فوري من المعرض': { en: 'Immediate showroom delivery', hi: 'शोरूम से तुरंत डिलीवरी' },
+    'عميل دائم': { en: 'Regular customer', hi: 'नियमित ग्राहक' },
+    'توريد دوري للكهرباء والسباكة': { en: 'Recurring electrical & plumbing supplies', hi: 'नियमित इलेक्ट्रिकल और प्लंबिंग आपूर्ति' },
+    'مقاول مشاريع سكنية — سداد شهري': { en: 'Residential projects contractor — monthly settlement', hi: 'आवासीय परियोजना ठेकेदार — मासिक भुगतान' },
+    'كابلات، قواطع شنايدر، إنارة LED': { en: 'Cables, Schneider breakers, LED lighting', hi: 'केबल, श्नाइडर ब्रेकर, LED लाइटिंग' },
+    'خلاطات، أنابيب PVC، سخانات، سيراميك': { en: 'Mixers, PVC pipes, water heaters, ceramics', hi: 'मिक्सर, PVC पाइप, वाटर हीटर, सिरेमिक' },
+    'توريد الأسمنت والحديد والطابوق': { en: 'Cement, steel rebar & blocks supply', hi: 'सीमेंट, सरिया और ब्लॉक आपूर्ति' },
+    'مشروع فيلا المرتفعة — المتبقي يسدد نهاية الشهر': { en: 'Al-Murtafa Villa Project — balance due end of month', hi: 'अल-मुर्तफा विला प्रोजेक्ट — शेष माह के अंत में देय' },
+    'تهيئة قاعدة بيانات SQL والجداول الأولية': { en: 'Initialized SQL database and default tables', hi: 'SQL डेटाबेस और प्रारंभिक तालिकाएँ तैयार की गईं' },
+    'تعديل جرد يدوي للمخزن': { en: 'Manual warehouse stock adjustment', hi: 'मैनुअल गोदाम स्टॉक समायोजन' },
+    'رصيد افتتاحي لصنف جديد': { en: 'Opening stock for new item', hi: 'नए आइटम के लिए प्रारंभिक स्टॉक' },
+    'حذف صنف من المخزن': { en: 'Deleted item from inventory', hi: 'स्टॉक से आइटम हटाया गया' },
+    'حذف حساب مستخدم': { en: 'Deleted user account', hi: 'उपयोगकर्ता खाता हटाया गया' },
+    'تحديث إعدادات المحل والضريبة': { en: 'Updated shop profile & VAT settings', hi: 'दुकान और वैट सेटिंग्स अपडेट की गईं' }
+  };
+
+  const TEXT_PATTERNS = [
+    [/^رف\s+(.+)$/, { en: 'Shelf $1', hi: 'शेल्फ $1' }],
+    [/^ساحة\s+(.+)$/, { en: 'Yard $1', hi: 'यार्ड $1' }],
+    [/^قسم\s+(.+)$/, { en: 'Section $1', hi: 'अनुभाग $1' }],
+    [/^معرض\s+(.+)$/, { en: 'Showroom $1', hi: 'शोरूम $1' }],
+    [/^مخزن\s+(.+)$/, { en: 'Store $1', hi: 'गोदाम $1' }],
+    [/^مبيعات فاتورة\s+(.+)$/, { en: 'Invoice sale $1', hi: 'बिल बिक्री $1' }],
+    [/^خصم مبيعات فاتورة\s+(.+)$/, { en: 'Stock deduction for invoice $1', hi: 'बिल $1 हेतु स्टॉक निकासी' }],
+    [/^استرجاع مخزن بعد إلغاء الفاتورة\s+(.+)$/, { en: 'Stock restored after voiding invoice $1', hi: 'बिल $1 रद्द होने पर स्टॉक वापसी' }],
+    [/^تحصيل عند إصدار الفاتورة\s+(.+)$/, { en: 'Payment collected on invoice $1', hi: 'बिल $1 जारी होने पर भुगतान प्राप्त' }],
+    [/^تحصيل فوري للفاتورة\s+(.+)$/, { en: 'Instant payment for invoice $1', hi: 'बिल $1 का तुरंत भुगतान' }],
+    [/^تحصيل نقدي للفاتورة\s+(.+)$/, { en: 'Cash payment for invoice $1', hi: 'बिल $1 का नकद भुगतान' }],
+    [/^دفعة مقدمة للفاتورة\s+(.+)$/, { en: 'Advance payment for invoice $1', hi: 'बिल $1 का अग्रिम भुगतान' }],
+    [/^تحصيل دفعة على الفاتورة\s+(.+)$/, { en: 'Installment collected on invoice $1', hi: 'बिल $1 पर किस्त वसूली' }],
+    [/^تسديد دفعة على الفاتورة\s+(.+)$/, { en: 'Payment settled on invoice $1', hi: 'बिल $1 पर भुगतान दर्ज' }],
+    [/^تسديد من حساب العميل\s+(.+)$/, { en: 'Customer account settlement: $1', hi: 'ग्राहक खाते का भुगतान: $1' }],
+    [/^توريد بضاعة من\s+(.+)$/, { en: 'Stock received from $1', hi: '$1 से स्टॉक प्राप्त' }],
+    [/^تسجيل دخول ناجح للمستخدم\s+(.+)$/, { en: 'User signed in: $1', hi: 'उपयोगकर्ता लॉगिन सफल: $1' }],
+    [/^إصدار فاتورة مبيعات بقيمة\s+(.+)$/, { en: 'Issued sales invoice total $1', hi: '$1 राशि का बिक्री बिल जारी' }],
+    [/^إلغاء ومرتجع الفاتورة\s+(.+)$/, { en: 'Voided & returned invoice $1', hi: 'बिल $1 रद्द व वापस' }],
+    [/^حفظ تقرير مالي:\s*(.+)$/, { en: 'Saved financial report: $1', hi: 'वित्तीय रिपोर्ट सहेजी गई: $1' }],
+    [/^إضافة مستخدم جديد:\s*(.+)$/, { en: 'Created user: $1', hi: 'नया उपयोगकर्ता जोड़ा गया: $1' }],
+    [/^تحديث بيانات المستخدم:\s*(.+)$/, { en: 'Updated user: $1', hi: 'उपयोगकर्ता अपडेट किया गया: $1' }],
+    [/^إضافة صنف:\s*(.+)$/, { en: 'Added product: $1', hi: 'नया आइटम जोड़ा गया: $1' }],
+    [/^تعديل الصنف:\s*(.+)$/, { en: 'Updated product: $1', hi: 'आइटम अपडेट किया गया: $1' }],
+    [/^تعديل رصيد\s+(.+)\s+بمقدار\s+(.+)$/, { en: 'Adjusted stock for $1 by $2', hi: '$1 का स्टॉक $2 से समायोजित' }],
+    [/^إضافة عميل:\s*(.+)$/, { en: 'Added customer: $1', hi: 'ग्राहक जोड़ा गया: $1' }],
+    [/^توريد مشتريات بقيمة\s+(.+)$/, { en: 'Received purchase order total $1', hi: '$1 राशि का खरीद ऑर्डर प्राप्त' }],
+    [/^تحصيل مبلغ\s+(.+)\s+على الفاتورة\s+(.+)$/, { en: 'Collected $1 on invoice $2', hi: 'बिल $2 पर $1 वसूली' }],
+    [/^تسديد دفعة بمبلغ\s+(.+)\s+للعميل\s+(.+)$/, { en: 'Recorded payment of $1 for $2', hi: '$2 के लिए $1 भुगतान दर्ज' }]
+  ];
 
   let currentLang = localStorage.getItem('shop_lang') || 'ar';
   if (!TRANSLATIONS[currentLang]) currentLang = 'ar';
@@ -1053,6 +1240,50 @@
       }
     }
     return str;
+  }
+
+  function localizeCurrency(cur) {
+    const c = (cur || 'ر.ع.').trim();
+    if (c === 'ر.ع.') {
+      if (currentLang === 'en') return 'OMR';
+      if (currentLang === 'hi') return 'ओ.रि.';
+    }
+    return c;
+  }
+
+  function localizeUnit(unit) {
+    if (!unit || currentLang === 'ar') return unit || '';
+    const entry = UNIT_MAP[unit.trim()];
+    return entry && entry[currentLang] ? entry[currentLang] : unit;
+  }
+
+  function localizeAction(action) {
+    const entry = ACTION_MAP[action];
+    return entry && entry[currentLang] ? entry[currentLang] : action;
+  }
+
+  function localizeEntity(entity) {
+    const entry = ENTITY_MAP[entity];
+    return entry && entry[currentLang] ? entry[currentLang] : entity;
+  }
+
+  function localizeText(text) {
+    if (!text || currentLang === 'ar') return text || '';
+    const trimmed = String(text).trim();
+    const entry = SEED_TEXT_MAP[trimmed];
+    if (entry && entry[currentLang]) return entry[currentLang];
+    for (const [regex, templates] of TEXT_PATTERNS) {
+      const m = trimmed.match(regex);
+      if (m && templates[currentLang]) {
+        let out = templates[currentLang];
+        for (let i = 1; i < m.length; i++) {
+          const part = SEED_TEXT_MAP[m[i].trim()]?.[currentLang] || m[i];
+          out = out.replace(`$${i}`, part);
+        }
+        return out;
+      }
+    }
+    return text;
   }
 
   function applyDomTranslations() {
@@ -1082,13 +1313,12 @@
     applyDomTranslations();
   }
 
-  function getLang() {
-    return currentLang;
-  }
+  function getLang() { return currentLang; }
+  function getLocale() { return (TRANSLATIONS[currentLang] || TRANSLATIONS.ar).__locale || 'ar-OM'; }
 
-  function getLocale() {
-    return (TRANSLATIONS[currentLang] || TRANSLATIONS.ar).__locale || 'ar-OM';
-  }
-
-  window.I18N = { t, setLang, getLang, getLocale, applyDomTranslations };
+  window.I18N = {
+    t, setLang, getLang, getLocale, applyDomTranslations,
+    localizeCurrency, localizeUnit, localizeAction, localizeEntity, localizeText
+  };
 })();
+

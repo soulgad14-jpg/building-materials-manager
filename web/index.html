@@ -721,7 +721,7 @@
         <input type="hidden" id="prodId">
         <div class="form-field">
           <label for="prodSku" data-i18n="th_sku">الكود</label>
-          <input type="text" id="prodSku">
+          <input type="text" id="prodSku" data-i18n-ph="ph_sku_auto">
         </div>
         <div class="form-field">
           <label for="prodCategory" data-i18n="th_dept">القسم</label>
@@ -745,7 +745,7 @@
           </datalist>
         </div>
         <div class="form-field">
-          <label for="prodLocation" data-i18n="th_address">الموقع / الرف</label>
+          <label for="prodLocation" data-i18n="lbl_shelf_loc">موقع الرف / الساحة</label>
           <input type="text" id="prodLocation">
         </div>
         <div class="form-field">
@@ -757,11 +757,11 @@
           <input type="number" id="prodSell" min="0" step="0.005" required>
         </div>
         <div class="form-field">
-          <label for="prodQty" data-i18n="th_qty_avail">الكمية الحالية</label>
+          <label for="prodQty" data-i18n="th_qty_avail">الكمية المتوفرة</label>
           <input type="number" id="prodQty" min="0" step="0.5" required>
         </div>
         <div class="form-field">
-          <label for="prodMinStock" data-i18n="min_label">الحد الأدنى</label>
+          <label for="prodMinStock" data-i18n="lbl_min_stock">حد التنبيه (الحد الأدنى)</label>
           <input type="number" id="prodMinStock" min="0" step="1" value="5" required>
         </div>
         <div class="form-field span-2">
@@ -900,8 +900,8 @@
         </div>
         <div class="po-add-row">
           <select id="poProductSelect"></select>
-          <input type="number" id="poQtyInput" min="0.5" step="0.5" value="20">
-          <input type="number" id="poCostInput" min="0" step="0.005">
+          <input type="number" id="poQtyInput" min="0.5" step="0.5" value="20" data-i18n-ph="ph_qty">
+          <input type="number" id="poCostInput" min="0" step="0.005" data-i18n-ph="ph_unit_cost">
           <button type="button" class="btn btn-outline" id="poAddItemBtn" data-i18n="btn_add">إضافة</button>
         </div>
         <div id="poItemsList" class="po-items-list"></div>

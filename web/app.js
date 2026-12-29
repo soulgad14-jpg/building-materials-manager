@@ -43,9 +43,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  const L = (text) => (window.I18N ? window.I18N.localizeText(text) : (text || ''));
+  const U = (unit) => (window.I18N ? window.I18N.localizeUnit(unit) : (unit || ''));
+
   function fmtMoney(val) {
     const n = Number(val || 0);
-    return `${n.toFixed(3)} ${state.settings.currency || 'ر.ع.'}`;
+    const cur = window.I18N ? window.I18N.localizeCurrency(state.settings.currency) : (state.settings.currency || 'OMR');
+    return `${n.toFixed(3)} ${cur}`;
   }
 
   function fmtQty(val) {
@@ -132,11 +136,11 @@
     window.I18N.applyDomTranslations();
     updateHeaderAndDate();
 
-    $('sidebarShopName').textContent = state.settings.shopName || 'مؤسسة البنيان';
+    $('sidebarShopName').textContent = L(state.settings.shopName) || t('default_shop_name');
     $('cartVatRateLabel').textContent = state.settings.vatRate ?? 5;
 
     if (state.currentUser) {
-      $('currentUserLabel').textContent = `${state.currentUser.fullName} (${roleLabel(state.currentUser.role)})`;
+      $('currentUserLabel').textContent = `${L(state.currentUser.fullName)} (${roleLabel(state.currentUser.role)})`;
       $('logoutBtn').hidden = false;
     } else {
       $('currentUserLabel').textContent = t('btn_login');
@@ -252,8 +256,8 @@
       : low.map((p) => `
         <div class="alert-row">
           <div class="alert-info">
-            <span class="alert-title">${esc(p.name)}</span>
-            <span class="alert-sub">${esc(p.sku)} · ${esc(t('remaining_label'))} <strong>${fmtQty(p.quantity)} ${esc(p.unit)}</strong> (${esc(t('min_label'))} ${fmtQty(p.minStock)})</span>
+            <span class="alert-title">${esc(L(p.name))}</span>
+            <span class="alert-sub">${esc(p.sku)} · ${esc(t('remaining_label'))} <strong>${fmtQty(p.quantity)} ${esc(U(p.unit))}</strong> (${esc(t('min_label'))} ${fmtQty(p.minStock)})</span>
           </div>
           <button class="btn btn-sm btn-outline" data-quick-restock="${esc(p.id)}">${esc(t('btn_quick_restock'))}</button>
         </div>
@@ -266,7 +270,7 @@
         <tr>
           <td><strong class="num">${esc(inv.invoiceNumber)}</strong></td>
           <td class="num muted">${esc(inv.createdAt)}</td>
-          <td>${esc(inv.customerName)}</td>
+          <td>${esc(L(inv.customerName))}</td>
           <td>${esc(payLabel(inv.paymentMethod))}</td>
           <td class="num"><strong>${fmtMoney(inv.total)}</strong></td>
           <td>${statusBadge(inv.status)}</td>
@@ -280,7 +284,7 @@
     const q = ($('posSearchInput').value || '').trim().toLowerCase();
     const list = state.products.filter((p) => {
       if (state.posCategory !== 'ALL' && p.category !== state.posCategory) return false;
-      if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q)) return false;
+      if (q && !`${p.name} ${L(p.name)} ${p.sku}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -292,10 +296,10 @@
             ${catBadge(p.category)}
             <span class="muted num">${esc(p.sku)}</span>
           </div>
-          <div class="pos-item-name">${esc(p.name)}</div>
+          <div class="pos-item-name">${esc(L(p.name))}</div>
           <div class="pos-item-foot">
             <span class="pos-price num">${fmtMoney(p.sellPrice)}</span>
-            <span class="pos-stock">${p.quantity <= 0 ? esc(t('stock_out')) : `${fmtQty(p.quantity)} ${esc(p.unit)}`}</span>
+            <span class="pos-stock">${p.quantity <= 0 ? esc(t('stock_out')) : `${fmtQty(p.quantity)} ${esc(U(p.unit))}`}</span>
           </div>
         </button>
       `).join('');
@@ -306,7 +310,7 @@
     const prev = sel.value;
     sel.innerHTML = `<option value="">${esc(t('pos_walkin'))}</option>` + state.customers.map((c) => {
       const bal = c.balance > 0 ? ` — ${t('th_credit')}: ${fmtMoney(c.balance)}` : '';
-      return `<option value="${esc(c.id)}">${esc(c.name)} (${esc(custTypeLabel(c.type))})${esc(bal)}</option>`;
+      return `<option value="${esc(c.id)}">${esc(L(c.name))} (${esc(custTypeLabel(c.type))})${esc(bal)}</option>`;
     }).join('');
     if (prev) sel.value = prev;
   }
@@ -317,7 +321,7 @@
     const existing = state.cart.find((c) => c.productId === productId);
     if (existing) {
       if (existing.quantity + 1 > p.quantity) {
-        toast(t('err_max_stock', { q: fmtQty(p.quantity), u: p.unit }), 'error');
+        toast(t('err_max_stock', { q: fmtQty(p.quantity), u: U(p.unit) }), 'error');
         return;
       }
       existing.quantity = Math.round((existing.quantity + 1) * 1000) / 1000;
@@ -338,8 +342,8 @@
       box.innerHTML = state.cart.map((item, idx) => `
         <div class="cart-line">
           <div>
-            <div class="cart-line-title">${esc(item.productName)}</div>
-            <div class="muted">${fmtMoney(item.unitPrice)} / ${esc(item.unit)}</div>
+            <div class="cart-line-title">${esc(L(item.productName))}</div>
+            <div class="muted">${fmtMoney(item.unitPrice)} / ${esc(U(item.unit))}</div>
             <div class="cart-line-controls">
               <button type="button" class="qty-btn" data-cart-dec="${idx}">-</button>
               <input type="number" class="qty-input" data-cart-qty="${idx}" min="0.1" step="0.5" max="${item.maxStock}" value="${item.quantity}">
@@ -414,7 +418,7 @@
       if (cat !== 'ALL' && p.category !== cat) return false;
       if (stockFilter === 'LOW' && !(p.quantity > 0 && p.quantity <= p.minStock)) return false;
       if (stockFilter === 'OUT' && p.quantity > 0) return false;
-      if (q && !`${p.name} ${p.sku} ${p.supplier} ${p.location}`.toLowerCase().includes(q)) return false;
+      if (q && !`${p.name} ${L(p.name)} ${p.sku} ${p.supplier} ${L(p.supplier)} ${p.location}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -430,11 +434,11 @@
           <tr>
             <td class="num"><strong>${esc(p.sku)}</strong></td>
             <td>
-              <div><strong>${esc(p.name)}</strong></div>
-              <div class="muted">${esc(p.location || '—')} ${p.supplier ? `· ${esc(p.supplier)}` : ''}</div>
+              <div><strong>${esc(L(p.name))}</strong></div>
+              <div class="muted">${esc(L(p.location) || '—')} ${p.supplier ? `· ${esc(L(p.supplier))}` : ''}</div>
             </td>
             <td>${catBadge(p.category)}</td>
-            <td>${esc(p.unit)}</td>
+            <td>${esc(U(p.unit))}</td>
             <td class="num muted">${fmtMoney(p.costPrice)}</td>
             <td class="num"><strong>${fmtMoney(p.sellPrice)}</strong></td>
             <td class="num"><strong>${fmtQty(p.quantity)}</strong> <span class="muted">/ ${esc(t('min_label'))} ${fmtQty(p.minStock)}</span></td>
@@ -451,7 +455,7 @@
       }).join('');
 
     $('supplierSuggestions').innerHTML = state.suppliers
-      .map((s) => `<option value="${esc(s.name)}">`)
+      .map((s) => `<option value="${esc(L(s.name))}">`)
       .join('');
   }
 
@@ -464,13 +468,13 @@
         return `
           <tr>
             <td class="num muted">${esc(m.createdAt)}</td>
-            <td><strong>${esc(m.productName)}</strong></td>
+            <td><strong>${esc(L(m.productName))}</strong></td>
             <td><span class="badge ${cls}">${esc(movLabel(m.movementType))}</span></td>
             <td class="num ${m.quantityChange < 0 ? 'danger-text' : ''}"><strong>${sign}${fmtQty(m.quantityChange)}</strong></td>
             <td class="num">${fmtQty(m.quantityAfter)}</td>
             <td class="num muted">${esc(m.referenceId || '—')}</td>
-            <td>${esc(m.userName || '—')}</td>
-            <td class="muted">${esc(m.notes || '—')}</td>
+            <td>${esc(L(m.userName) || '—')}</td>
+            <td class="muted">${esc(L(m.notes) || '—')}</td>
           </tr>
         `;
       }).join('');
@@ -482,7 +486,7 @@
     $('prodSku').value = product ? product.sku : '';
     $('prodCategory').value = product ? product.category : 'BUILDING';
     $('prodName').value = product ? product.name : '';
-    $('prodUnit').value = product ? product.unit : 'قطعة';
+    $('prodUnit').value = product ? product.unit : t('unit_default');
     $('prodLocation').value = product ? product.location : '';
     $('prodCost').value = product ? product.costPrice : '';
     $('prodSell').value = product ? product.sellPrice : '';
@@ -500,7 +504,7 @@
 
     const list = state.invoices.filter((inv) => {
       if (st !== 'ALL' && inv.status !== st) return false;
-      if (q && !`${inv.invoiceNumber} ${inv.customerName} ${inv.customerPhone} ${inv.createdBy}`.toLowerCase().includes(q)) return false;
+      if (q && !`${inv.invoiceNumber} ${inv.customerName} ${L(inv.customerName)} ${inv.customerPhone} ${inv.createdBy} ${L(inv.createdBy)}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -510,8 +514,8 @@
         <tr>
           <td class="num"><strong>${esc(inv.invoiceNumber)}</strong></td>
           <td class="num muted">${esc(inv.createdAt)}</td>
-          <td>${esc(inv.customerName)}</td>
-          <td class="muted">${esc(inv.createdBy || '—')}</td>
+          <td>${esc(L(inv.customerName))}</td>
+          <td class="muted">${esc(L(inv.createdBy) || '—')}</td>
           <td>${esc(payLabel(inv.paymentMethod))}</td>
           <td class="num"><strong>${fmtMoney(inv.total)}</strong></td>
           <td class="num">${fmtMoney(inv.paidAmount)}</td>
@@ -537,11 +541,11 @@
         <tr>
           <td class="num muted">${esc(p.createdAt)}</td>
           <td class="num"><strong>${esc(p.invoiceNumber)}</strong></td>
-          <td>${esc(p.customerName)}</td>
+          <td>${esc(L(p.customerName))}</td>
           <td class="num"><strong>${fmtMoney(p.amount)}</strong></td>
           <td>${esc(payLabel(p.paymentMethod))}</td>
-          <td>${esc(p.receivedBy || '—')}</td>
-          <td class="muted">${esc(p.notes || '—')}</td>
+          <td>${esc(L(p.receivedBy) || '—')}</td>
+          <td class="muted">${esc(L(p.notes) || '—')}</td>
         </tr>
       `).join('');
   }
@@ -551,9 +555,9 @@
     const rows = (inv.items || []).map((it, idx) => `
       <tr>
         <td class="num">${idx + 1}</td>
-        <td>${esc(it.productName)} <span style="color:#66707a;font-size:0.8em">(${esc(it.sku)})</span></td>
+        <td>${esc(L(it.productName))} <span style="color:#66707a;font-size:0.8em">(${esc(it.sku)})</span></td>
         <td>${esc(catLabel(it.category))}</td>
-        <td class="num">${fmtQty(it.quantity)} ${esc(it.unit)}</td>
+        <td class="num">${fmtQty(it.quantity)} ${esc(U(it.unit))}</td>
         <td class="num">${fmtMoney(it.unitPrice)}</td>
         <td class="num"><strong>${fmtMoney(it.lineTotal)}</strong></td>
       </tr>
@@ -562,20 +566,20 @@
     $('printableInvoiceArea').innerHTML = `
       <div class="inv-head">
         <div>
-          <h2 class="inv-shop-title">${esc(s.shopName)}</h2>
+          <h2 class="inv-shop-title">${esc(L(s.shopName))}</h2>
           <div>${esc(t('lbl_cr'))}: <span class="num">${esc(s.commercialReg || '—')}</span> · ${esc(t('lbl_tax_no'))}: <span class="num">${esc(s.taxNumber || '—')}</span></div>
-          <div>${esc(s.address || '')} · ${esc(t('th_phone'))}: <span class="num">${esc(s.phone || '')}</span></div>
+          <div>${esc(L(s.address) || '')} · ${esc(t('th_phone'))}: <span class="num">${esc(s.phone || '')}</span></div>
         </div>
         <div class="inv-meta-box">
           <div><strong>${esc(t('inv_tax_heading'))}</strong></div>
           <div>${esc(t('th_inv_no'))}: <strong class="num">${esc(inv.invoiceNumber)}</strong></div>
           <div>${esc(t('th_date'))}: <span class="num">${esc(inv.createdAt)}</span></div>
-          <div>${esc(t('th_cashier'))}: ${esc(inv.createdBy || '—')}</div>
+          <div>${esc(t('th_cashier'))}: ${esc(L(inv.createdBy) || '—')}</div>
         </div>
       </div>
 
       <div class="inv-customer-strip">
-        <div><strong>${esc(t('th_customer'))}:</strong> ${esc(inv.customerName)}</div>
+        <div><strong>${esc(t('th_customer'))}:</strong> ${esc(L(inv.customerName))}</div>
         <div><strong>${esc(t('th_phone'))}:</strong> <span class="num">${esc(inv.customerPhone || '—')}</span></div>
         <div><strong>${esc(t('th_pay_method'))}:</strong> ${esc(payLabel(inv.paymentMethod))}</div>
       </div>
@@ -586,8 +590,8 @@
             <th>#</th>
             <th>${esc(t('th_product'))}</th>
             <th>${esc(t('th_dept'))}</th>
-            <th>${esc(t('th_qty_avail'))}</th>
-            <th>${esc(t('th_sell'))}</th>
+            <th>${esc(t('th_qty'))}</th>
+            <th>${esc(t('th_unit_price'))}</th>
             <th>${esc(t('th_total'))}</th>
           </tr>
         </thead>
@@ -603,8 +607,8 @@
         ${inv.remainingAmount > 0 ? `<div class="inv-totals-row" style="color:#b82d25;font-weight:700"><span>${esc(t('inv_remaining_credit'))}</span><span class="num">${fmtMoney(inv.remainingAmount)}</span></div>` : ''}
       </div>
 
-      ${inv.notes ? `<div style="margin-top:14px;font-size:0.88rem"><strong>${esc(t('th_notes'))}:</strong> ${esc(inv.notes)}</div>` : ''}
-      <div class="inv-footer">${esc(s.invoiceFooter || '')}</div>
+      ${inv.notes ? `<div style="margin-top:14px;font-size:0.88rem"><strong>${esc(t('th_notes'))}:</strong> ${esc(L(inv.notes))}</div>` : ''}
+      <div class="inv-footer">${esc(L(s.invoiceFooter) || '')}</div>
     `;
     openModal('invoicePrintModal');
   }
@@ -617,7 +621,7 @@
     const list = state.customers.filter((c) => {
       if (tf === 'DEBT' && !(c.balance > 0)) return false;
       if (tf !== 'ALL' && tf !== 'DEBT' && c.type !== tf) return false;
-      if (q && !`${c.name} ${c.phone} ${c.address}`.toLowerCase().includes(q)) return false;
+      if (q && !`${c.name} ${L(c.name)} ${c.phone} ${c.address} ${L(c.address)}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -625,10 +629,10 @@
       ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_customers'))}</td></tr>`
       : list.map((c) => `
         <tr>
-          <td><strong>${esc(c.name)}</strong>${c.notes ? `<div class="muted">${esc(c.notes)}</div>` : ''}</td>
+          <td><strong>${esc(L(c.name))}</strong>${c.notes ? `<div class="muted">${esc(L(c.notes))}</div>` : ''}</td>
           <td><span class="badge badge-muted">${esc(custTypeLabel(c.type))}</span></td>
           <td class="num">${esc(c.phone || '—')}</td>
-          <td>${esc(c.address || '—')}</td>
+          <td>${esc(L(c.address) || '—')}</td>
           <td class="num">${fmtMoney(c.totalPurchases)}</td>
           <td class="num ${c.balance > 0 ? 'danger-text' : ''}"><strong>${fmtMoney(c.balance)}</strong></td>
           <td>
@@ -647,15 +651,15 @@
     $('purchasesTableBody').innerHTML = state.purchases.length === 0
       ? `<tr><td colspan="6" class="empty-state">${esc(t('empty_purchases'))}</td></tr>`
       : state.purchases.map((po) => {
-        const summary = (po.items || []).map((it) => `${it.productName} (${fmtQty(it.quantity)} ${it.unit})`).join('، ');
+        const summary = (po.items || []).map((it) => `${L(it.productName)} (${fmtQty(it.quantity)} ${U(it.unit)})`).join(t('list_sep'));
         return `
           <tr>
             <td class="num"><strong>${esc(po.poNumber)}</strong></td>
             <td class="num muted">${esc(po.createdAt)}</td>
-            <td>${esc(po.supplierName)}</td>
+            <td>${esc(L(po.supplierName))}</td>
             <td>${esc(summary)}</td>
             <td class="num"><strong>${fmtMoney(po.total)}</strong></td>
-            <td class="muted">${esc(po.notes || '—')}</td>
+            <td class="muted">${esc(L(po.notes) || '—')}</td>
           </tr>
         `;
       }).join('');
@@ -664,11 +668,11 @@
       ? `<tr><td colspan="6" class="empty-state">${esc(t('empty_suppliers'))}</td></tr>`
       : state.suppliers.map((s) => `
         <tr>
-          <td><strong>${esc(s.name)}</strong></td>
+          <td><strong>${esc(L(s.name))}</strong></td>
           <td>${catBadge(s.specialty)}</td>
           <td class="num">${esc(s.phone || '—')}</td>
-          <td>${esc(s.address || '—')}</td>
-          <td class="muted">${esc(s.notes || '—')}</td>
+          <td>${esc(L(s.address) || '—')}</td>
+          <td class="muted">${esc(L(s.notes) || '—')}</td>
           <td>
             <div class="row-actions">
               <button class="btn btn-sm btn-ghost" data-edit-sup="${esc(s.id)}">${esc(t('act_edit'))}</button>
@@ -681,10 +685,10 @@
 
   function openPurchaseModal(preselectProductId = null) {
     state.poDraftItems = [];
-    $('poSupplierSelect').innerHTML = `<option value="">${esc(t('th_supplier'))}</option>` + state.suppliers
-      .map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    $('poSupplierSelect').innerHTML = `<option value="">${esc(t('opt_general_supplier'))}</option>` + state.suppliers
+      .map((s) => `<option value="${esc(s.id)}">${esc(L(s.name))}</option>`).join('');
     $('poProductSelect').innerHTML = state.products
-      .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.sku)})</option>`).join('');
+      .map((p) => `<option value="${esc(p.id)}">${esc(L(p.name))} (${esc(p.sku)})</option>`).join('');
     $('poNotesInput').value = '';
 
     if (preselectProductId) {
@@ -713,7 +717,7 @@
     }
     box.innerHTML = state.poDraftItems.map((it, idx) => `
       <div class="po-item-row">
-        <span><strong>${esc(it.productName)}</strong> — ${fmtQty(it.quantity)} ${esc(it.unit)} × ${fmtMoney(it.unitPrice)}</span>
+        <span><strong>${esc(L(it.productName))}</strong> — ${fmtQty(it.quantity)} ${esc(U(it.unit))} × ${fmtMoney(it.unitPrice)}</span>
         <button type="button" class="btn btn-sm btn-ghost danger-text" data-po-del="${idx}">${esc(t('act_delete'))}</button>
       </div>
     `).join('');
@@ -805,7 +809,7 @@
       ? `<tr><td colspan="4" class="empty-state">${esc(t('empty_data'))}</td></tr>`
       : cashiers.map((c) => `
         <tr>
-          <td><strong>${esc(c.cashier)}</strong></td>
+          <td><strong>${esc(L(c.cashier))}</strong></td>
           <td class="num">${c.invoicesCount}</td>
           <td class="num"><strong>${fmtMoney(c.totalSales)}</strong></td>
           <td class="num">${fmtMoney(c.collected)}</td>
@@ -817,7 +821,7 @@
       ? `<tr><td colspan="4" class="empty-state">${esc(t('empty_data'))}</td></tr>`
       : top.map((p) => `
         <tr>
-          <td><strong>${esc(p.productName)}</strong></td>
+          <td><strong>${esc(L(p.productName))}</strong></td>
           <td>${catBadge(p.category)}</td>
           <td class="num">${fmtQty(p.quantitySold)}</td>
           <td class="num"><strong>${fmtMoney(p.revenue)}</strong></td>
@@ -834,7 +838,7 @@
           <td class="num">${r.invoiceCount}</td>
           <td class="num"><strong>${fmtMoney(r.totalRevenue)}</strong></td>
           <td class="num">${fmtMoney(r.estimatedProfit)}</td>
-          <td>${esc(r.createdBy)}</td>
+          <td>${esc(L(r.createdBy))}</td>
           <td class="num muted">${esc(r.createdAt)}</td>
           <td><button class="btn btn-sm btn-ghost danger-text" data-del-saved-rep="${esc(r.id)}">${esc(t('act_delete'))}</button></td>
         </tr>
@@ -847,7 +851,7 @@
       ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_users'))}</td></tr>`
       : state.users.map((u) => `
         <tr>
-          <td><strong>${esc(u.fullName)}</strong></td>
+          <td><strong>${esc(L(u.fullName))}</strong></td>
           <td class="num">${esc(u.username)}</td>
           <td><span class="badge ${u.role === 'ADMIN' ? 'badge-building' : u.role === 'STOREKEEPER' ? 'badge-sanitary' : 'badge-electrical'}">${esc(roleLabel(u.role))}</span></td>
           <td class="num">${esc(u.phone || '—')}</td>
@@ -868,9 +872,9 @@
         <tr>
           <td class="num muted">${esc(l.createdAt)}</td>
           <td class="num"><strong>${esc(l.username)}</strong></td>
-          <td><span class="badge badge-muted">${esc(l.action)}</span></td>
-          <td class="muted">${esc(l.entityType)}</td>
-          <td>${esc(l.details)}</td>
+          <td><span class="badge badge-muted">${esc(window.I18N.localizeAction(l.action))}</span></td>
+          <td class="muted">${esc(window.I18N.localizeEntity(l.entityType))}</td>
+          <td>${esc(L(l.details))}</td>
         </tr>
       `).join('');
   }
@@ -1154,7 +1158,7 @@
       await refreshAll();
     });
     $('saveReportBtn').addEventListener('click', async () => {
-      const title = prompt(t('prompt_rep_title'), `Report ${new Date().toISOString().slice(0, 10)}`);
+      const title = prompt(t('prompt_rep_title'), t('default_rep_title', { d: new Date().toISOString().slice(0, 10) }));
       if (title === null) return;
       try {
         await api('/api/reports/save', {
@@ -1219,7 +1223,7 @@
         $('paymentModalTitle').textContent = `${t('act_collect')} ${inv.invoiceNumber}`;
         $('payTargetType').value = 'invoice';
         $('payTargetId').value = inv.id;
-        $('paySummaryLabel').textContent = `${inv.customerName} — ${t('th_remaining')}: ${fmtMoney(inv.remainingAmount)}`;
+        $('paySummaryLabel').textContent = `${L(inv.customerName)} — ${t('th_remaining')}: ${fmtMoney(inv.remainingAmount)}`;
         $('payAmountInput').value = inv.remainingAmount;
         openModal('paymentModal');
         return;
@@ -1248,7 +1252,7 @@
         const p = state.products.find((x) => x.id === adjProd.dataset.adjustProd);
         if (!p) return;
         $('adjProdId').value = p.id;
-        $('adjProdLabel').textContent = `${p.name} — ${fmtQty(p.quantity)} ${p.unit}`;
+        $('adjProdLabel').textContent = `${L(p.name)} — ${fmtQty(p.quantity)} ${U(p.unit)}`;
         $('adjDelta').value = '';
         openModal('adjustModal');
         return;
@@ -1269,7 +1273,7 @@
       if (payCust) {
         const c = state.customers.find((x) => x.id === payCust.dataset.payCust);
         if (!c) return;
-        $('paymentModalTitle').textContent = `${t('act_pay_debt')} — ${c.name}`;
+        $('paymentModalTitle').textContent = `${t('act_pay_debt')} — ${L(c.name)}`;
         $('payTargetType').value = 'customer';
         $('payTargetId').value = c.id;
         $('paySummaryLabel').textContent = `${t('th_credit_bal')}: ${fmtMoney(c.balance)}`;
