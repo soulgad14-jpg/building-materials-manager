@@ -186,7 +186,9 @@
     sales: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
     revenue: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
     credit: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
-    stock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
+    stock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+    cash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>',
+    bank: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M2 18h20M12 2L2 7v3h20V7l-10-5z"/></svg>'
   };
 
   // --- Dashboard ---
@@ -761,6 +763,29 @@
       </div>
     `;
 
+    const cashRev = Number(d.cashRevenue || 0);
+    const bankRev = Number(d.bankRevenue || 0);
+    const totalCashBank = cashRev + bankRev;
+    const cashPct = totalCashBank > 0 ? Math.round((cashRev / totalCashBank) * 100) : 0;
+    $('reportCashBankKpis').innerHTML = `
+      <div class="kpi-card success" data-tilt data-nav-action="invoices-payments" role="button" tabindex="0">
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_cash_rev'))}</span>
+          <span class="kpi-icon-3d success">${KPI_ICONS.cash}</span>
+        </div>
+        <span class="kpi-value num">${fmtMoney(cashRev)}</span>
+        <span class="kpi-foot">${esc(t('kpi_cash_sub', { n: d.cashPaymentsCount || 0, p: cashPct }))}</span>
+      </div>
+      <div class="kpi-card" data-tilt data-nav-action="invoices-payments" role="button" tabindex="0">
+        <div class="kpi-top">
+          <span class="kpi-label">${esc(t('kpi_bank_rev'))}</span>
+          <span class="kpi-icon-3d sanitary">${KPI_ICONS.bank}</span>
+        </div>
+        <span class="kpi-value num">${fmtMoney(bankRev)}</span>
+        <span class="kpi-foot">${esc(t('kpi_bank_sub', { c: fmtMoney(d.bankCardRevenue), t: fmtMoney(d.bankTransferRevenue) }))}</span>
+      </div>
+    `;
+
     const rev = d.revenueByCategory || {};
     const prof = d.profitByCategory || {};
     const cnt = d.countByCategory || {};
@@ -793,12 +818,14 @@
 
     const daily = d.dailySales || [];
     $('dailySalesBody').innerHTML = daily.length === 0
-      ? `<tr><td colspan="5" class="empty-state">${esc(t('empty_daily'))}</td></tr>`
+      ? `<tr><td colspan="7" class="empty-state">${esc(t('empty_daily'))}</td></tr>`
       : daily.map((r) => `
         <tr>
           <td class="num"><strong>${esc(r.date)}</strong></td>
           <td class="num">${r.invoicesCount}</td>
           <td class="num"><strong>${fmtMoney(r.totalSales)}</strong></td>
+          <td class="num">${fmtMoney(r.cashCollected)}</td>
+          <td class="num">${fmtMoney(r.bankCollected)}</td>
           <td class="num">${fmtMoney(r.collected)}</td>
           <td class="num ${r.credit > 0 ? 'danger-text' : 'muted'}">${fmtMoney(r.credit)}</td>
         </tr>
@@ -955,6 +982,10 @@
         $('invoicesSubTabs').querySelector('[data-sub="list"]').click();
         switchView('invoices');
         renderInvoices();
+      } else if (action === 'invoices-payments') {
+        $('invoicesSubTabs').querySelector('[data-sub="payments"]').click();
+        switchView('invoices');
+        renderPayments();
       } else if (action === 'reports') {
         switchView('reports');
       } else if (action === 'reports-depts') {
@@ -1225,6 +1256,7 @@
         $('payTargetId').value = inv.id;
         $('paySummaryLabel').textContent = `${L(inv.customerName)} — ${t('th_remaining')}: ${fmtMoney(inv.remainingAmount)}`;
         $('payAmountInput').value = inv.remainingAmount;
+        $('payMethodSelect').value = 'CASH';
         openModal('paymentModal');
         return;
       }
@@ -1278,6 +1310,7 @@
         $('payTargetId').value = c.id;
         $('paySummaryLabel').textContent = `${t('th_credit_bal')}: ${fmtMoney(c.balance)}`;
         $('payAmountInput').value = c.balance;
+        $('payMethodSelect').value = 'CASH';
         openModal('paymentModal');
         return;
       }
@@ -1389,9 +1422,10 @@
       const type = $('payTargetType').value;
       const id = $('payTargetId').value;
       const amount = parseFloat($('payAmountInput').value) || 0;
+      const paymentMethod = $('payMethodSelect').value || 'CASH';
       const url = type === 'invoice' ? '/api/invoices/pay' : '/api/customers/pay';
       try {
-        await api(url, { method: 'POST', body: JSON.stringify({ id, amount }) });
+        await api(url, { method: 'POST', body: JSON.stringify({ id, amount, paymentMethod }) });
         closeModal('paymentModal'); toast(t('msg_pay_recorded')); await refreshAll();
       } catch (err) { toast(err.message, 'error'); }
     });

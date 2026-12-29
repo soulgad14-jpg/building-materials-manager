@@ -284,7 +284,8 @@ public class ApiHandler implements HttpHandler {
             Map<String, Object> body = readJsonBody(ex);
             String id = JsonUtil.asString(body, "id", "");
             double amount = JsonUtil.asDouble(body, "amount", 0);
-            Invoice updated = store.recordInvoicePayment(id, amount, actor);
+            String payMethod = JsonUtil.asString(body, "paymentMethod", "CASH");
+            Invoice updated = store.recordInvoicePayment(id, amount, payMethod, actor);
             if (updated == null) {
                 sendError(ex, 400, "تعذر تسجيل الدفعة — تحقق من رقم الفاتورة والمبلغ");
                 return;
@@ -324,7 +325,8 @@ public class ApiHandler implements HttpHandler {
             Map<String, Object> body = readJsonBody(ex);
             String id = JsonUtil.asString(body, "id", "");
             double amount = JsonUtil.asDouble(body, "amount", 0);
-            Customer c = store.recordCustomerPayment(id, amount, actor);
+            String payMethod = JsonUtil.asString(body, "paymentMethod", "CASH");
+            Customer c = store.recordCustomerPayment(id, amount, payMethod, actor);
             if (c == null) {
                 sendError(ex, 400, "تعذر تسديد الدفعة");
                 return;

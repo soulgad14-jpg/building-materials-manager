@@ -889,8 +889,9 @@ public final class DataStore {
         }
     }
 
-    public synchronized Customer recordCustomerPayment(String id, double amount, User actor) {
+    public synchronized Customer recordCustomerPayment(String id, double amount, String paymentMethod, User actor) {
         if (amount <= 0) return null;
+        String method = ("CARD".equals(paymentMethod) || "TRANSFER".equals(paymentMethod)) ? paymentMethod : "CASH";
         try (Connection conn = openConnection()) {
             Customer c = findCustomer(conn, id);
             if (c == null) return null;
@@ -928,13 +929,13 @@ public final class DataStore {
                                 ups.setString(4, invId);
                                 ups.executeUpdate();
                             }
-                            insertPayment(conn, invId, id, apply, "CASH", actorName, "تسديد دفعة على الفاتورة " + invNum, nowString());
+                            insertPayment(conn, invId, id, apply, method, actorName, "تسديد دفعة على الفاتورة " + invNum, nowString());
                             remainingToApply = JsonUtil.round3(remainingToApply - apply);
                         }
                     }
                 }
                 if (remainingToApply > 0.0005) {
-                    insertPayment(conn, null, id, remainingToApply, "CASH", actorName, "تسديد من حساب العميل " + c.name, nowString());
+                    insertPayment(conn, null, id, remainingToApply, method, actorName, "تسديد من حساب العميل " + c.name, nowString());
                 }
                 insertActivityLog(conn, actor != null ? actor.id : null, actor != null ? actor.username : "system",
                     "CUSTOMER_PAYMENT", "CUSTOMER", id, "تسديد دفعة بمبلغ " + JsonUtil.round3(amount) + " للعميل " + c.name);
@@ -1263,8 +1264,9 @@ public final class DataStore {
         }
     }
 
-    public synchronized Invoice recordInvoicePayment(String id, double amount, User actor) {
+    public synchronized Invoice recordInvoicePayment(String id, double amount, String paymentMethod, User actor) {
         if (amount <= 0) return null;
+        String method = ("CARD".equals(paymentMethod) || "TRANSFER".equals(paymentMethod)) ? paymentMethod : "CASH";
         try (Connection conn = openConnection()) {
             Invoice inv = findInvoice(conn, id);
             if (inv == null || "VOIDED".equals(inv.status)) return null;
@@ -1292,7 +1294,7 @@ public final class DataStore {
                         ps.executeUpdate();
                     }
                 }
-                insertPayment(conn, inv.id, inv.customerId, applied, "CASH", actorName, "تحصيل دفعة على الفاتورة " + inv.invoiceNumber, nowString());
+                insertPayment(conn, inv.id, inv.customerId, applied, method, actorName, "تحصيل دفعة على الفاتورة " + inv.invoiceNumber, nowString());
                 insertActivityLog(conn, actor != null ? actor.id : null, actor != null ? actor.username : "system",
                     "INVOICE_PAYMENT", "INVOICE", inv.invoiceNumber, "تحصيل مبلغ " + applied + " على الفاتورة " + inv.invoiceNumber);
                 conn.commit();
@@ -1630,6 +1632,56 @@ public final class DataStore {
                 }
             }
 
+            // Cash vs Bank collected revenue from SQL payments ledger (excluding voided invoices)
+            StringBuilder payDateFilter = new StringBuilder();
+            if (hasFrom) payDateFilter.append(" AND substr(p.created_at, 1, 10) >= ?");
+            if (hasTo) payDateFilter.append(" AND substr(p.created_at, 1, 10) <= ?");
+
+            double cashRevenue = 0;
+            int cashPaymentsCount = 0;
+            double bankCardRevenue = 0;
+            double bankTransferRevenue = 0;
+            int bankPaymentsCount = 0;
+
+            try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT " +
+                "COALESCE(SUM(CASE WHEN p.payment_method = 'CASH' THEN p.amount ELSE 0 END), 0), " +
+                "SUM(CASE WHEN p.payment_method = 'CASH' THEN 1 ELSE 0 END), " +
+                "COALESCE(SUM(CASE WHEN p.payment_method = 'CARD' THEN p.amount ELSE 0 END), 0), " +
+                "COALESCE(SUM(CASE WHEN p.payment_method = 'TRANSFER' THEN p.amount ELSE 0 END), 0), " +
+                "SUM(CASE WHEN p.payment_method IN ('CARD', 'TRANSFER') THEN 1 ELSE 0 END) " +
+                "FROM payments p LEFT JOIN invoices i ON i.id = p.invoice_id " +
+                "WHERE (p.invoice_id IS NULL OR i.status != 'VOIDED')" + payDateFilter)) {
+                bindStrings(ps, params);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        cashRevenue = rs.getDouble(1);
+                        cashPaymentsCount = rs.getInt(2);
+                        bankCardRevenue = rs.getDouble(3);
+                        bankTransferRevenue = rs.getDouble(4);
+                        bankPaymentsCount = rs.getInt(5);
+                    }
+                }
+            }
+            double bankRevenue = JsonUtil.round3(bankCardRevenue + bankTransferRevenue);
+
+            // Daily cash vs bank map from payments
+            Map<String, double[]> dailyCashBank = new HashMap<>();
+            try (PreparedStatement ps = conn.prepareStatement(
+                "SELECT substr(p.created_at, 1, 10) AS pay_date, " +
+                "COALESCE(SUM(CASE WHEN p.payment_method = 'CASH' THEN p.amount ELSE 0 END), 0), " +
+                "COALESCE(SUM(CASE WHEN p.payment_method IN ('CARD', 'TRANSFER') THEN p.amount ELSE 0 END), 0) " +
+                "FROM payments p LEFT JOIN invoices i ON i.id = p.invoice_id " +
+                "WHERE (p.invoice_id IS NULL OR i.status != 'VOIDED')" + payDateFilter +
+                " GROUP BY substr(p.created_at, 1, 10)")) {
+                bindStrings(ps, params);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        dailyCashBank.put(rs.getString(1), new double[]{ rs.getDouble(2), rs.getDouble(3) });
+                    }
+                }
+            }
+
             // Daily sales report from SQL
             List<Map<String, Object>> dailySales = new ArrayList<>();
             try (PreparedStatement ps = conn.prepareStatement(
@@ -1639,10 +1691,14 @@ public final class DataStore {
                 bindStrings(ps, params);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
+                        String dStr = rs.getString("sale_date");
+                        double[] cb = dailyCashBank.getOrDefault(dStr, new double[]{ 0.0, 0.0 });
                         Map<String, Object> m = new LinkedHashMap<>();
-                        m.put("date", rs.getString("sale_date"));
+                        m.put("date", dStr);
                         m.put("invoicesCount", rs.getInt("cnt"));
                         m.put("totalSales", rs.getDouble("sales"));
+                        m.put("cashCollected", JsonUtil.round3(cb[0]));
+                        m.put("bankCollected", JsonUtil.round3(cb[1]));
                         m.put("collected", rs.getDouble("collected"));
                         m.put("credit", rs.getDouble("credit"));
                         dailySales.add(m);
@@ -1747,6 +1803,12 @@ public final class DataStore {
             res.put("totalRevenue", JsonUtil.round3(totalRevenue));
             res.put("estimatedProfit", JsonUtil.round3(totalRevenue - totalCost));
             res.put("totalReceivables", JsonUtil.round3(totalReceivables));
+            res.put("cashRevenue", JsonUtil.round3(cashRevenue));
+            res.put("cashPaymentsCount", cashPaymentsCount);
+            res.put("bankRevenue", bankRevenue);
+            res.put("bankCardRevenue", JsonUtil.round3(bankCardRevenue));
+            res.put("bankTransferRevenue", JsonUtil.round3(bankTransferRevenue));
+            res.put("bankPaymentsCount", bankPaymentsCount);
             res.put("totalProducts", totalProducts);
             res.put("lowStockCount", lowStock.size());
             res.put("inventoryCostValue", JsonUtil.round3(inventoryCostValue));
